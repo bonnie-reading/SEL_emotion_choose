@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>神隊友情緒集氣站 🛡️ 全校通用・導師自主管理雲端版</title>
+  <title>神隊友情緒集氣站 🛡️ 免雲端・一人一平板派發與收齊版</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
     body {
-      font-family: 'Noto Sans TC', sans-serif;
+      font-family: 'Noto Sans TC', 'Inter', sans-serif;
       background-color: #FFFDF7;
       background-image: radial-gradient(#fde68a 1.5px, transparent 1.5px), radial-gradient(#bae6fd 1.5px, #FFFDF7 1.5px);
       background-size: 40px 40px;
@@ -18,59 +19,47 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    /* 可愛立體按鈕按壓感 */
     .btn-bubbly {
       transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.12s ease, background-color 0.15s ease;
     }
     .btn-bubbly:active {
-      transform: translateY(4px) scale(0.98);
+      transform: translateY(3px) scale(0.98);
     }
 
-    /* 星星點亮彈跳動畫 */
     @keyframes popIn {
-      0% { transform: scale(0.4) rotate(-15deg); opacity: 0; }
-      70% { transform: scale(1.18) rotate(6deg); opacity: 1; }
+      0% { transform: scale(0.5) rotate(-12deg); opacity: 0; }
+      70% { transform: scale(1.14) rotate(4deg); opacity: 1; }
       100% { transform: scale(1) rotate(0deg); opacity: 1; }
     }
     .animate-pop {
-      animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      animation: popIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
     }
 
-    /* 漂浮慶祝彩帶粒子 */
     @keyframes floatUp {
       0% { transform: translateY(0) scale(1); opacity: 1; }
-      100% { transform: translateY(-90px) scale(1.3); opacity: 0; }
+      100% { transform: translateY(-85px) scale(1.25); opacity: 0; }
     }
     .confetti-burst {
       position: fixed;
       pointer-events: none;
       font-size: 2rem;
-      z-index: 80;
-      animation: floatUp 1.1s ease-out forwards;
+      z-index: 90;
+      animation: floatUp 1.05s ease-out forwards;
     }
 
-    /* 自訂細捲軸 */
-    .roster-scroll::-webkit-scrollbar {
+    .custom-scroll::-webkit-scrollbar {
       height: 6px;
       width: 6px;
     }
-    .roster-scroll::-webkit-scrollbar-thumb {
+    .custom-scroll::-webkit-scrollbar-thumb {
       background: #cbd5e1;
       border-radius: 9999px;
     }
 
-    /* 畫布觸控防捲動 */
     #bestThingCanvas {
       touch-action: none;
     }
 
-    /* QR Code 圖片置中 */
-    .qr-box img, .qr-box canvas {
-      margin: 0 auto;
-      display: block;
-    }
-
-    /* 列印專用樣式 */
     @media print {
       body {
         background: #ffffff !important;
@@ -104,31 +93,39 @@
 </head>
 <body class="min-h-screen flex flex-col justify-between text-slate-800">
 
-  <!-- 1. 頂部導覽、雲端同步狀態與通用班級大廳列 -->
+  <!-- 頂部導覽與班級工作列 -->
   <header class="w-full max-w-6xl mx-auto px-4 pt-4 pb-2 flex flex-col gap-3">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <!-- 品牌與動態學校/組織徽章 -->
       <div class="flex items-center gap-3">
         <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-amber-400 flex items-center justify-center text-2xl sm:text-3xl shadow-md border-2 border-amber-500 shrink-0">
           🛡️
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
-            <span id="schoolOrgBadge" class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-lg shadow-2xs">SEL 社會情緒學習</span>
+            <span id="schoolOrgBadge" class="bg-sky-600 text-white text-xs font-black px-2.5 py-0.5 rounded-lg">SEL 社會情緒學習</span>
             <h1 class="text-xl sm:text-3xl font-black text-slate-800 tracking-tight">神隊友情緒集氣站</h1>
-            <span id="syncStatusBadge" class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black px-2.5 py-0.5 rounded-full">
-              <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span id="syncStatusText">雲端連線中...</span>
+            <span class="inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black px-2.5 py-0.5 rounded-full">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span>免雲端・一人一平板模式</span>
             </span>
           </div>
           <p class="text-xs sm:text-sm font-bold text-amber-800 mt-0.5">
-            看懂雙重視角，學會好好生氣 • 全校通用・導師自主管理即時同步
+            看懂雙重視角，學會好好生氣 • 平板個別填寫＋QR Code／紀錄碼一鍵收齊
           </p>
         </div>
       </div>
 
-      <!-- 右上角管理功能按鈕列 -->
+      <!-- 主要功能按鈕 -->
       <div class="flex items-center gap-2 flex-wrap">
+        <button
+          type="button"
+          onclick="openCollectModal()"
+          class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-500 font-black text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-sm flex items-center gap-1.5 cursor-pointer"
+        >
+          <span>📥</span>
+          <span>收齊學生紀錄</span>
+        </button>
+
         <button
           type="button"
           onclick="openWeeklyReviewModal('class')"
@@ -144,7 +141,7 @@
           class="btn-bubbly bg-purple-100 hover:bg-purple-200 text-purple-900 border-2 border-purple-300 font-black text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-sm flex items-center gap-1.5 cursor-pointer"
         >
           <span>📱</span>
-          <span>掃碼 QR Code</span>
+          <span>派發 QR Code</span>
         </button>
 
         <button
@@ -158,14 +155,13 @@
       </div>
     </div>
 
-    <!-- 通用班級入口大廳列（切換班級 / 建新班級 / 複製分享連結） -->
+    <!-- 班級切換大廳列 -->
     <div class="bg-white/95 backdrop-blur rounded-3xl p-3 sm:px-4 sm:py-3 shadow-sm border-2 border-sky-200 flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex items-center gap-2 flex-wrap">
         <button
           type="button"
           onclick="openClassLobbyModal()"
           class="btn-bubbly bg-sky-50 hover:bg-sky-100 text-sky-900 border-2 border-sky-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-2xl flex items-center gap-1.5 cursor-pointer"
-          title="開啟全校班級總覽大廳"
         >
           <span>🏫</span>
           <span>班級大廳 (<span id="totalClassesCount">1</span>班)</span>
@@ -176,9 +172,7 @@
           onchange="switchActiveClass(this.value)"
           aria-label="選擇班級"
           class="rounded-2xl border-2 border-sky-400 bg-sky-50 hover:bg-sky-100 px-3.5 py-1.5 text-sm sm:text-base font-black text-sky-950 focus:outline-none focus:border-sky-600 cursor-pointer"
-        >
-          <!-- 由 JS 動態渲染所有班級 -->
-        </select>
+        ></select>
 
         <span id="homeroomTeacherBadge" class="bg-amber-100 text-amber-900 border border-amber-300 text-xs sm:text-sm font-black px-3 py-1 rounded-full">
           👩‍🏫 導師：林老師
@@ -188,27 +182,33 @@
       <div class="flex items-center gap-2 flex-wrap">
         <button
           type="button"
-          onclick="copyCurrentClassShareUrl()"
+          onclick="exportClassConfigFile()"
           class="btn-bubbly bg-slate-100 hover:bg-slate-200 text-slate-800 border-2 border-slate-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
-          title="複製此班級專屬直達網址，分享給學生或貼在班網"
+          title="下載此班級完整名單、焦點與金句設定檔，方便跨裝置匯入"
         >
-          <span>🔗</span>
-          <span>複製班級網址</span>
+          <span>💾</span>
+          <span>匯出班級檔</span>
         </button>
 
         <button
           type="button"
           onclick="openNewClassModal()"
-          class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-500 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl shadow-2xs flex items-center gap-1.5 cursor-pointer"
+          class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-500 font-black text-xs sm:text-sm px-3.5 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer"
         >
           <span>➕</span>
           <span>建立我的班級</span>
         </button>
       </div>
     </div>
+
+    <!-- 系統提示訊息條（取代 alert） -->
+    <div id="toastBanner" class="hidden rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black border-2 flex items-center justify-between gap-2 shadow-sm">
+      <span id="toastBannerText"></span>
+      <button type="button" onclick="hideToast()" class="text-xs px-2 py-0.5 rounded-lg bg-white/80 hover:bg-white cursor-pointer">關閉</button>
+    </div>
   </header>
 
-  <!-- 2. 雙軌模式切換分頁（👤 個人獨立點選模式 vs 🏫 全班共學集氣模式） -->
+  <!-- 雙軌模式切換分頁 -->
   <section class="w-full max-w-6xl mx-auto px-4 pt-1 pb-1">
     <div class="grid grid-cols-2 gap-2.5 sm:gap-4 bg-white/90 p-2 rounded-3xl border-2 border-amber-200 shadow-sm">
       <button
@@ -233,13 +233,13 @@
     </div>
   </section>
 
-  <!-- 3. 個人獨立模式專屬：座號切換牆（支援 1~40 人，在全班模式時會自動隱藏） -->
+  <!-- 個人獨立模式：座號切換牆（1~40人） -->
   <section id="studentRosterSection" class="w-full max-w-6xl mx-auto px-4 pt-2 pb-1">
     <div class="bg-white/95 backdrop-blur rounded-3xl p-3.5 sm:p-4 shadow-sm border-2 border-amber-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2">
           <span class="text-lg">🙋</span>
-          <span id="rosterSectionTitle" class="text-sm sm:text-base font-black text-slate-800">我是哪一位神隊友？（四年甲班（示範班） • 共 20 人）</span>
+          <span id="rosterSectionTitle" class="text-sm sm:text-base font-black text-slate-800">我是哪一位神隊友？</span>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <span id="rosterSummaryBadge" class="text-xs sm:text-sm font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-0.5 rounded-full">
@@ -255,34 +255,28 @@
         </div>
       </div>
 
-      <!-- 動態座號/姓名快速切換膠囊牆（支援 1~40 人） -->
-      <div id="studentSwitcherGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-1.5 sm:gap-2">
-        <!-- 由 JS 動態渲染 -->
-      </div>
+      <div id="studentSwitcherGrid" class="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-10 gap-1.5 sm:gap-2"></div>
     </div>
   </section>
 
   <!-- 主內容區 -->
   <main class="w-full max-w-6xl mx-auto px-4 py-3 flex-grow flex flex-col gap-4">
 
-    <!-- 4. 本週進度條、個人練習焦點＋成長金句、週一至週五 5 天卡片 -->
+    <!-- 本週進度、練習焦點、成長金句與週一至週五卡片 -->
     <section class="bg-white/95 backdrop-blur rounded-3xl p-4 sm:p-5 shadow-md border-2 border-amber-200">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2 flex-wrap">
           <span class="text-xl">📅</span>
           <h2 id="currentTargetWeekTitle" class="text-lg sm:text-xl font-black text-slate-800">
-            四年甲班（示範班） 01號 學生01 • 第 1 週集氣進度
+            第 1 週集氣進度
           </h2>
-          <!-- 個人練習焦點徽章（個人模式顯示） -->
           <span id="studentFocusBadge" class="text-xs sm:text-sm font-black bg-purple-100 text-purple-800 border border-purple-300 px-3 py-1 rounded-full">
             🎯 本週練習焦點：不動手、停 3 秒
           </span>
-          <!-- 歷週存摺封存數徽章 -->
           <button
             type="button"
             onclick="openWeeklyReviewModal(activeMode === 'class' ? 'class' : 'individual')"
             class="btn-bubbly text-xs sm:text-sm font-black bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full cursor-pointer"
-            title="點擊查看已封存的歷週成長存摺"
           >
             📚 已封存 <strong id="archivedWeeksCount">0</strong> 週存摺
           </button>
@@ -292,12 +286,10 @@
           <span id="weekProgressText" class="text-sm sm:text-base font-black text-amber-600 bg-amber-100 px-3.5 py-1 rounded-full">
             0 / 5 天完成
           </span>
-          <!-- 本週重新開始按鈕（附確認防誤觸） -->
           <button
             type="button"
             onclick="openConfirmModal('week')"
             class="btn-bubbly bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-bold text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
-            title="清空目前本週週一至週五的星星重新開始"
           >
             <span>🔄</span>
             <span>本週重新開始</span>
@@ -305,14 +297,14 @@
         </div>
       </div>
 
-      <!-- 💌 老師送你的成長金句暖心卡片 / 🏫 全班共學導師引導條 -->
-      <div id="studentQuoteCard" class="mb-3.5 bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs">
+      <!-- 成長金句卡片 -->
+      <div id="studentQuoteCard" class="mb-3.5 bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
           <span id="quoteCardIcon" class="text-2xl shrink-0">💌</span>
           <div>
             <span id="quoteCardLabel" class="text-xs font-black text-pink-700 block">老師送你的成長金句：</span>
             <p id="studentQuoteText" class="text-sm sm:text-base font-black text-slate-800">
-              「生氣很正常，願意停下來深呼吸的你超勇敢！」
+              「不用一次做到滿分，你願意再試一次的樣子就已經很棒了！」
             </p>
           </div>
         </div>
@@ -326,27 +318,22 @@
         </button>
       </div>
 
-      <!-- 週一至週五 5 天卡片列 -->
-      <div id="weekDaysGrid" class="grid grid-cols-5 gap-2 sm:gap-4">
-        <!-- 由 JS 動態渲染週一～週五 -->
-      </div>
+      <div id="weekDaysGrid" class="grid grid-cols-5 gap-2 sm:gap-4"></div>
     </section>
 
-    <!-- 5. 每日打卡核心互動流程（步驟一～三，支援個人與全班模式） -->
+    <!-- 每日打卡核心流程 -->
     <section id="dailyTaskSection" class="bg-white rounded-3xl p-5 sm:p-6 shadow-lg border-2 border-sky-200 flex-grow flex flex-col justify-between">
       <div>
-        <!-- 今日標題與「選錯了，重選今天」防誤按按鈕 -->
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b-2 border-slate-100">
           <div class="flex items-center gap-2.5 flex-wrap">
             <span id="selectedDayBadge" class="bg-sky-500 text-white text-lg sm:text-xl font-black px-3.5 py-1 rounded-2xl shadow-sm">
               星期一
             </span>
             <h2 id="dailyPromptTitle" class="text-lg sm:text-2xl font-black text-slate-800">
-              01號 學生01，今天做到了哪幾項？
+              今天做到了哪幾項？
             </h2>
           </div>
 
-          <!-- 選錯了，重選今天（立即清除當天狀態） -->
           <button
             type="button"
             onclick="resetSelectedDay()"
@@ -357,7 +344,7 @@
           </button>
         </div>
 
-        <!-- 步驟一：💭 今天的心情（6 個直接情緒詞彙大按鈕） -->
+        <!-- 步驟一：6 個情緒詞彙 -->
         <div class="bg-gradient-to-r from-amber-50/80 via-sky-50/70 to-purple-50/70 border-2 border-sky-200 rounded-2xl p-4 mb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
@@ -369,11 +356,8 @@
             </span>
           </div>
 
-          <div id="emotionCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3">
-            <!-- 由 JS 動態渲染 6 個情緒詞彙按鈕 -->
-          </div>
+          <div id="emotionCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 sm:gap-3"></div>
 
-          <!-- 情緒選擇後的溫暖接納回饋條 -->
           <div id="emotionFeedbackBar" class="mt-3 bg-white/95 border border-sky-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5">
             <span id="emotionFeedbackIcon" class="text-xl shrink-0">💬</span>
             <p id="emotionFeedbackText" class="text-xs sm:text-base font-bold text-slate-700">
@@ -382,7 +366,7 @@
           </div>
         </div>
 
-        <!-- 步驟二：🛡️ 神隊友行動任務 -->
+        <!-- 步驟二：神隊友行動任務 -->
         <div class="mb-3.5">
           <div class="flex items-center gap-2 mb-2.5">
             <span class="text-xl">🛡️</span>
@@ -399,17 +383,15 @@
               <span class="text-3xl sm:text-4xl">🌿</span>
               <div>
                 <div class="text-lg sm:text-xl font-black text-emerald-900">今天綠燈順順過（一鍵全選）</div>
-                <div id="calmDaySubtext" class="text-xs sm:text-base font-bold text-emerald-700">情緒水箱穩穩的，沒有爆氣也沒有跑錯棚（一鍵勾選以下四項任務）</div>
+                <div class="text-xs sm:text-base font-bold text-emerald-700">情緒水箱穩穩的，沒有爆氣也沒有跑錯棚（一鍵勾選以下四項任務）</div>
               </div>
             </div>
-            <div id="calmDayCheck" class="w-9 h-9 rounded-full border-2 border-emerald-400 bg-white flex items-center justify-center text-xl font-black text-emerald-600 shrink-0">
-            </div>
+            <div id="calmDayCheck" class="w-9 h-9 rounded-full border-2 border-emerald-400 bg-white flex items-center justify-center text-xl font-black text-emerald-600 shrink-0"></div>
           </button>
         </div>
 
         <!-- 四大正向行動卡片 -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5 mb-5">
-          <!-- 1. 好好生氣 -->
           <button
             type="button"
             id="taskBtn0"
@@ -428,7 +410,6 @@
             </div>
           </button>
 
-          <!-- 2. 發對脾氣 -->
           <button
             type="button"
             id="taskBtn1"
@@ -447,7 +428,6 @@
             </div>
           </button>
 
-          <!-- 3. 給隊友冷靜空間 -->
           <button
             type="button"
             id="taskBtn2"
@@ -466,7 +446,6 @@
             </div>
           </button>
 
-          <!-- 4. 發完有修復 -->
           <button
             type="button"
             id="taskBtn3"
@@ -486,7 +465,7 @@
           </button>
         </div>
 
-        <!-- 步驟三：🌟 今天做最棒的事？（自由填答 ＋ 手繪塗鴉板） -->
+        <!-- 步驟三：今天自己做最棒的事（文字＋塗鴉板） -->
         <div class="bg-amber-50/60 border-2 border-amber-200 rounded-2xl p-4 mb-4">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <div class="flex items-center gap-2">
@@ -494,46 +473,21 @@
               <h3 id="step3Heading" class="text-lg sm:text-xl font-black text-slate-800">步驟三：今天自己做最棒的事？（自由填答 ＋ 手繪塗鴉板）</h3>
             </div>
             <span class="text-xs sm:text-sm font-bold text-amber-800 bg-amber-100 px-3 py-1 rounded-full">
-              ✨ 會自動同步並收錄進「歷週成長存摺」喔！
+              ✨ 填完後可點亮星星，並產生回傳碼／紀錄檔交給老師！
             </span>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <!-- 左側：文字填答與 4 個一鍵快捷貼紙 -->
-            <div class="flex flex-col justify-between bg-white rounded-2xl p-3.5 border-2 border-amber-100 shadow-xs">
+            <div class="flex flex-col justify-between bg-white rounded-2xl p-3.5 border-2 border-amber-100">
               <div>
                 <label for="bestThingText" class="block text-sm font-black text-slate-700 mb-2">
                   ✏️ 用一句話寫下來（或點選下方快捷貼紙）：
                 </label>
                 <div class="flex flex-wrap gap-1.5 mb-2.5">
-                  <button
-                    type="button"
-                    onclick="appendBestThingChip('✨ 忍住沒發脾氣')"
-                    class="btn-bubbly text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full cursor-pointer"
-                  >
-                    ✨ 忍住沒發脾氣
-                  </button>
-                  <button
-                    type="button"
-                    onclick="appendBestThingChip('🤝 退一步給空間')"
-                    class="btn-bubbly text-xs sm:text-sm font-bold bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 px-2.5 py-1 rounded-full cursor-pointer"
-                  >
-                    🤝 退一步給空間
-                  </button>
-                  <button
-                    type="button"
-                    onclick="appendBestThingChip('🗣️ 好好說出需求')"
-                    class="btn-bubbly text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 px-2.5 py-1 rounded-full cursor-pointer"
-                  >
-                    🗣️ 好好說出需求
-                  </button>
-                  <button
-                    type="button"
-                    onclick="appendBestThingChip('📖 認真完成任務')"
-                    class="btn-bubbly text-xs sm:text-sm font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-full cursor-pointer"
-                  >
-                    📖 認真完成任務
-                  </button>
+                  <button type="button" onclick="appendBestThingChip('✨ 忍住沒發脾氣')" class="btn-bubbly text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 px-2.5 py-1 rounded-full cursor-pointer">✨ 忍住沒發脾氣</button>
+                  <button type="button" onclick="appendBestThingChip('🤝 退一步給空間')" class="btn-bubbly text-xs sm:text-sm font-bold bg-teal-100 hover:bg-teal-200 text-teal-900 border border-teal-300 px-2.5 py-1 rounded-full cursor-pointer">🤝 退一步給空間</button>
+                  <button type="button" onclick="appendBestThingChip('🗣️ 好好說出需求')" class="btn-bubbly text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 px-2.5 py-1 rounded-full cursor-pointer">🗣️ 好好說出需求</button>
+                  <button type="button" onclick="appendBestThingChip('📖 認真完成任務')" class="btn-bubbly text-xs sm:text-sm font-bold bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 px-2.5 py-1 rounded-full cursor-pointer">📖 認真完成任務</button>
                 </div>
               </div>
 
@@ -546,35 +500,17 @@
               ></textarea>
             </div>
 
-            <!-- 右側：手繪塗鴉畫布 -->
-            <div class="flex flex-col bg-white rounded-2xl p-3.5 border-2 border-sky-100 shadow-xs">
+            <div class="flex flex-col bg-white rounded-2xl p-3.5 border-2 border-sky-100">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
                 <span class="text-sm font-black text-slate-700">🎨 用手指或滑鼠畫出今天的棒棒作品：</span>
-
-                <!-- 5 種顏色畫筆、粗細切換與清除畫布 -->
                 <div class="flex items-center gap-1.5">
                   <button type="button" onclick="setBrushColor('#1e293b', this)" class="color-swatch w-6 h-6 rounded-full bg-slate-800 ring-2 ring-offset-1 ring-amber-400 cursor-pointer" title="黑色"></button>
                   <button type="button" onclick="setBrushColor('#ef4444', this)" class="color-swatch w-6 h-6 rounded-full bg-red-500 cursor-pointer" title="紅色"></button>
                   <button type="button" onclick="setBrushColor('#f59e0b', this)" class="color-swatch w-6 h-6 rounded-full bg-amber-500 cursor-pointer" title="橘黃色"></button>
                   <button type="button" onclick="setBrushColor('#10b981', this)" class="color-swatch w-6 h-6 rounded-full bg-emerald-500 cursor-pointer" title="綠色"></button>
                   <button type="button" onclick="setBrushColor('#3b82f6', this)" class="color-swatch w-6 h-6 rounded-full bg-blue-500 cursor-pointer" title="藍色"></button>
-
-                  <button
-                    type="button"
-                    id="brushSizeBtn"
-                    onclick="toggleBrushSize()"
-                    class="btn-bubbly text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded-lg cursor-pointer ml-1"
-                  >
-                    🖌️ 細筆
-                  </button>
-
-                  <button
-                    type="button"
-                    onclick="clearCanvasDrawing()"
-                    class="btn-bubbly text-xs font-black bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg cursor-pointer"
-                  >
-                    🗑️ 清除
-                  </button>
+                  <button type="button" id="brushSizeBtn" onclick="toggleBrushSize()" class="btn-bubbly text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-0.5 rounded-lg cursor-pointer ml-1">🖌️ 細筆</button>
+                  <button type="button" onclick="clearCanvasDrawing()" class="btn-bubbly text-xs font-black bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-lg cursor-pointer">🗑️ 清除</button>
                 </div>
               </div>
 
@@ -589,21 +525,30 @@
         </div>
       </div>
 
-      <!-- 底部大按鈕：點亮今日集氣星星 -->
-      <div class="pt-2">
+      <!-- 底部動作列：點亮星星 + 學生交出紀錄（回傳 QR Code / 分享碼 / 下載檔案） -->
+      <div class="pt-2 flex flex-col sm:flex-row gap-3">
         <button
           type="button"
           id="completeDayBtn"
           onclick="completeSelectedDay()"
-          class="btn-bubbly w-full py-4 sm:py-5 rounded-3xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-white font-black text-xl sm:text-2xl shadow-lg border-b-4 border-orange-600 flex items-center justify-center gap-3 cursor-pointer"
+          class="btn-bubbly flex-grow py-4 rounded-3xl bg-gradient-to-r from-amber-400 via-orange-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-white font-black text-lg sm:text-2xl shadow-lg border-b-4 border-orange-600 flex items-center justify-center gap-3 cursor-pointer"
         >
           <span class="text-2xl sm:text-3xl">⭐</span>
-          <span id="completeDayBtnText">點亮 01號 同學的星期一集氣星星！</span>
+          <span id="completeDayBtnText">點亮今日集氣星星！</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openStudentSubmitModal()"
+          class="btn-bubbly sm:w-auto px-6 py-4 rounded-3xl bg-purple-600 hover:bg-purple-700 text-white font-black text-base sm:text-xl shadow-lg border-b-4 border-purple-800 flex items-center justify-center gap-2 cursor-pointer shrink-0"
+        >
+          <span>📤</span>
+          <span>交出今日紀錄</span>
         </button>
       </div>
     </section>
 
-    <!-- 6. 週五集滿 5 天後出現：封存並開啟新一週挑戰横幅 -->
+    <!-- 週五集滿 5 天封存橫幅 -->
     <section
       id="weekCompleteBanner"
       class="hidden bg-gradient-to-r from-amber-100 via-yellow-100 to-emerald-100 rounded-3xl p-5 sm:p-6 shadow-xl border-4 border-amber-400 text-center animate-pop"
@@ -612,7 +557,7 @@
       <h2 id="weekCompleteTitle" class="text-2xl sm:text-3xl font-black text-slate-800 mb-1">
         太棒了！第 1 週 5 天集氣全部完成！
       </h2>
-      <p id="weekCompleteDesc" class="text-base sm:text-lg font-bold text-slate-700 mb-4">
+      <p class="text-base sm:text-lg font-bold text-slate-700 mb-4">
         我們做到了不動手、不讓無辜隊友變炮灰，給自己和全班一個大大的掌聲！
       </p>
       <div class="flex flex-wrap items-center justify-center gap-3">
@@ -637,189 +582,113 @@
 
   </main>
 
-  <!-- 頁尾暖心提示 -->
   <footer class="w-full max-w-6xl mx-auto px-4 py-3 text-center text-xs sm:text-sm font-bold text-slate-500">
-    生氣很正常，練習更勇敢！不用一次就做到 100 分，每次多煞車一秒，全班都是最強神隊友 💪
+    生氣很正常，練習更勇敢！不用一次就做到 100 分，每次多往前一步，全班都是最強神隊友 💪
   </footer>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 A：防誤觸確認視窗 -->
-  <!-- ===================================================================== -->
+  <!-- 視窗 1：防誤觸確認視窗 -->
   <div id="confirmModal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-4 border-rose-300 text-center animate-pop">
       <div class="text-5xl mb-3">🤔</div>
       <h3 id="confirmModalTitle" class="text-2xl font-black text-slate-800 mb-2">確定要重新開始嗎？</h3>
-      <p id="confirmModalDesc" class="text-base font-bold text-slate-600 mb-6">
-        這樣會清空這週週一到週五的星星紀錄喔！
-      </p>
+      <p id="confirmModalDesc" class="text-base font-bold text-slate-600 mb-6"></p>
       <div class="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onclick="closeConfirmModal()"
-          class="btn-bubbly py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg cursor-pointer"
-        >
+        <button type="button" onclick="closeConfirmModal()" class="btn-bubbly py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg cursor-pointer">
           先不要
         </button>
-        <button
-          type="button"
-          id="confirmActionBtn"
-          class="btn-bubbly py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-lg shadow-md cursor-pointer"
-        >
+        <button type="button" id="confirmActionBtn" class="btn-bubbly py-3.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-black text-lg shadow-md cursor-pointer">
           確定重來
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 B：全校通用班級大廳總覽（切換班級 / 編輯班級 / 刪除班級 / 建立新班級） -->
-  <!-- ===================================================================== -->
+  <!-- 視窗 2：班級大廳 -->
   <div id="classLobbyModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col p-5 sm:p-6 shadow-2xl border-4 border-sky-300 animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-100">
         <div>
           <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
             <span>🏫</span>
-            <span>全校班級入口大廳</span>
+            <span>班級入口大廳</span>
           </h3>
-          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-            點選任何班級即可切換進入，或建立新的班級／輔導小組（支援 1～40 人）。
-          </p>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">切換不同班級、建立新班級，或匯入先前匯出的班級設定檔。</p>
         </div>
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            onclick="closeClassLobbyModal(); openNewClassModal();"
-            class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-500 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer"
-          >
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="btn-bubbly bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border-2 border-emerald-300 font-black text-xs sm:text-sm px-3 py-2 rounded-xl cursor-pointer">
+            <span>📂 匯入班級檔</span>
+            <input type="file" accept=".json" onchange="importClassConfigFile(event)" class="hidden" />
+          </label>
+          <button type="button" onclick="closeClassLobbyModal(); openNewClassModal();" class="btn-bubbly bg-amber-400 hover:bg-amber-500 text-slate-900 border-2 border-amber-500 font-black text-xs sm:text-sm px-3.5 py-2 rounded-xl cursor-pointer">
             ➕ 建立新班級
           </button>
-          <button
-            type="button"
-            onclick="closeClassLobbyModal()"
-            class="btn-bubbly w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl flex items-center justify-center cursor-pointer"
-          >
-            ✕
-          </button>
+          <button type="button" onclick="closeClassLobbyModal()" class="btn-bubbly w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
 
-      <div id="classLobbyGrid" class="overflow-y-auto roster-scroll py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-grow">
-        <!-- 由 JS 動態渲染班級卡片 -->
-      </div>
+      <div id="classLobbyGrid" class="overflow-y-auto custom-scroll py-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 flex-grow"></div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 C：快速建班（支援學校名稱、班級名稱、導師稱呼、人數或 Excel/Word 批次貼上名單） -->
-  <!-- ===================================================================== -->
+  <!-- 視窗 3：建立新班級 -->
   <div id="newClassModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto roster-scroll p-6 shadow-2xl border-4 border-amber-300 animate-pop">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto custom-scroll p-6 shadow-2xl border-4 border-amber-300 animate-pop">
       <div class="flex items-center justify-between mb-3">
         <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
           <span>🏫</span>
           <span>建立我的班級／輔導小組</span>
         </h3>
-        <button
-          type="button"
-          onclick="closeNewClassModal()"
-          class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer"
-        >
-          ✕
-        </button>
+        <button type="button" onclick="closeNewClassModal()" class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
       <div class="flex flex-col gap-3.5">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label for="newSchoolOrgInput" class="block text-sm font-black text-slate-700 mb-1">學校／組織名稱（選填）：</label>
-            <input
-              type="text"
-              id="newSchoolOrgInput"
-              placeholder="例如：陽光國小 / 資源班"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-bold text-slate-800 select-text"
-            />
+            <input type="text" id="newSchoolOrgInput" placeholder="例如：陽光國小 / 資源班" class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-bold text-slate-800 select-text" />
           </div>
           <div>
             <label for="newClassTeacherInput" class="block text-sm font-black text-slate-700 mb-1">導師／帶領老師稱呼：</label>
-            <input
-              type="text"
-              id="newClassTeacherInput"
-              placeholder="例如：陳老師"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-bold text-slate-800 select-text"
-            />
+            <input type="text" id="newClassTeacherInput" placeholder="例如：陳老師" class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-bold text-slate-800 select-text" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="sm:col-span-2">
             <label for="newClassNameInput" class="block text-sm font-black text-slate-700 mb-1">班級名稱（必填）：</label>
-            <input
-              type="text"
-              id="newClassNameInput"
-              placeholder="例如：402 四年二班 或 資源班B組"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-black text-slate-800 select-text"
-            />
+            <input type="text" id="newClassNameInput" placeholder="例如：402 四年二班" class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-black text-slate-800 select-text" />
           </div>
           <div>
-            <label for="newClassCountInput" class="block text-sm font-black text-slate-700 mb-1">預設學生人數 (1~40)：</label>
-            <input
-              type="number"
-              id="newClassCountInput"
-              min="1"
-              max="40"
-              value="20"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-black text-slate-800 select-text"
-            />
+            <label for="newClassCountInput" class="block text-sm font-black text-slate-700 mb-1">人數 (1~40)：</label>
+            <input type="number" id="newClassCountInput" min="1" max="40" value="20" class="w-full rounded-xl border-2 border-slate-200 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm sm:text-base font-black text-slate-800 select-text" />
           </div>
         </div>
 
-        <!-- 批次貼上學生名單區 -->
         <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-3.5">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="newClassBulkNamesInput" class="text-sm font-black text-sky-950 flex items-center gap-1.5">
-              <span>📋</span>
-              <span>批次貼上學生名單（選填，一行一個名字）</span>
-            </label>
+            <label for="newClassBulkNamesInput" class="text-sm font-black text-sky-950">📋 批次貼上學生名單（一行一個名字，選填）</label>
             <span id="bulkPastePreviewCount" class="text-xs font-black bg-white text-sky-800 border border-sky-300 px-2.5 py-0.5 rounded-full">
-              未貼上（將自動產生預設座號）
+              未貼上（自動產生座號）
             </span>
           </div>
-          <p class="text-xs font-bold text-sky-800 mb-2">
-            💡 可直接從 Excel、Word 或點名表複製全班姓名貼上，系統會自動按 01號、02號… 依序建立！（若留白則依上方人數自動產生）
-          </p>
           <textarea
             id="newClassBulkNamesInput"
             rows="4"
             oninput="updateBulkPasteCountPreview()"
-            placeholder="王小明&#10;陳小美&#10;林大華&#10;..."
+            placeholder="王小明&#10;陳小美&#10;林大華"
             class="w-full rounded-xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none p-2.5 text-sm font-bold text-slate-800 bg-white resize-none select-text"
           ></textarea>
         </div>
 
         <div class="grid grid-cols-2 gap-3 mt-1">
-          <button
-            type="button"
-            onclick="closeNewClassModal()"
-            class="btn-bubbly py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base cursor-pointer"
-          >
-            取消
-          </button>
-          <button
-            type="button"
-            onclick="createNewClass()"
-            class="btn-bubbly py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-base shadow-md border-b-4 border-amber-600 cursor-pointer"
-          >
-            ✅ 立即建立班級
-          </button>
+          <button type="button" onclick="closeNewClassModal()" class="btn-bubbly py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base cursor-pointer">取消</button>
+          <button type="button" onclick="createNewClass()" class="btn-bubbly py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-base shadow-md border-b-4 border-amber-600 cursor-pointer">✅ 立即建立班級</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 D：導師專屬「班級與名單管理中心」（班級資訊 / 增減學生 / 批次匯入 / 練習焦點 / 成長金句） -->
-  <!-- ===================================================================== -->
+  <!-- 視窗 4：班級與名單管理中心（含多元正向金句庫挑選） -->
   <div id="classManageModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white rounded-3xl max-w-5xl w-full max-h-[92vh] flex flex-col p-5 sm:p-6 shadow-2xl border-4 border-sky-300 animate-pop">
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b-2 border-slate-100">
@@ -828,422 +697,287 @@
             <span>⚙️</span>
             <span>班級與名單管理中心</span>
           </h3>
-          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
-            導師可隨時修改班級資訊、批次匯入或增減學生人數、自訂練習焦點與成長金句。
-          </p>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">設定座號姓名、練習焦點，以及四大類多元正向成長金句。</p>
         </div>
-        <button
-          type="button"
-          onclick="closeClassManageModal()"
-          class="btn-bubbly w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl flex items-center justify-center cursor-pointer"
-        >
-          ✕
-        </button>
+        <button type="button" onclick="closeClassManageModal()" class="btn-bubbly w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xl flex items-center justify-center cursor-pointer">✕</button>
       </div>
 
-      <!-- 管理中心雙分頁切換：學生名單・焦點・金句 vs 班級基本資料與批次匯入 -->
       <div class="flex flex-wrap items-center justify-between gap-2 py-2.5 border-b border-slate-100">
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            id="manageTabRosterBtn"
-            onclick="switchManageModalTab('roster')"
-            class="btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow-xs cursor-pointer"
-          >
-            👥 學生名單・焦點・金句 (<span id="manageStudentCountBadge">20</span>人)
+        <div class="flex items-center gap-2 flex-wrap">
+          <button type="button" id="manageTabRosterBtn" onclick="switchManageModalTab('roster')" class="btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white cursor-pointer">
+            👥 學生名單・焦點・成長金句 (<span id="manageStudentCountBadge">20</span>人)
           </button>
-          <button
-            type="button"
-            id="manageTabInfoBtn"
-            onclick="switchManageModalTab('info')"
-            class="btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
-          >
+          <button type="button" id="manageTabInfoBtn" onclick="switchManageModalTab('info')" class="btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
             🏫 班級資料・批次匯入・刪除班級
           </button>
         </div>
 
         <div id="rosterQuickToolsBar" class="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onclick="addOneStudentToManageList()"
-            class="btn-bubbly text-xs font-black bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-full cursor-pointer"
-          >
+          <button type="button" onclick="addOneStudentToManageList()" class="btn-bubbly text-xs font-black bg-emerald-100 hover:bg-emerald-200 text-emerald-900 border border-emerald-300 px-3 py-1 rounded-full cursor-pointer">
             ➕ 新增 1 位學生
           </button>
-          <button
-            type="button"
-            onclick="assignRandomQuotesToAll()"
-            class="btn-bubbly text-xs font-black bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 px-3 py-1 rounded-full cursor-pointer"
-          >
-            ✨ 全班隨機派送成長金句
+          <button type="button" onclick="assignRandomQuotesToAll()" class="btn-bubbly text-xs font-black bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 px-3 py-1 rounded-full cursor-pointer">
+            ✨ 全班隨機派送多元金句
           </button>
-          <button
-            type="button"
-            onclick="clearAllFocusInputs()"
-            class="btn-bubbly text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-full cursor-pointer"
-          >
+          <button type="button" onclick="clearAllFocusInputs()" class="btn-bubbly text-xs font-black bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2.5 py-1 rounded-full cursor-pointer">
             🧹 清空全部焦點
           </button>
         </div>
       </div>
 
-      <!-- 分頁 1：學生名單、彈性練習焦點與成長金句編輯清單 -->
-      <div id="manageRosterPanel" class="overflow-y-auto roster-scroll py-3 grid grid-cols-1 md:grid-cols-2 gap-3 flex-grow">
-        <!-- 由 JS 動態生成每位學生的編輯卡片 -->
+      <!-- 多元正向金句類別快速挑選列 -->
+      <div id="quoteCategoryPickerBar" class="my-2 bg-pink-50/80 border border-pink-200 rounded-2xl p-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-xs font-black text-pink-900">🌈 金句類別：</span>
+          <button type="button" onclick="selectQuoteCategory('all', this)" class="quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-pink-600 text-white cursor-pointer">全部</button>
+          <button type="button" onclick="selectQuoteCategory('effort', this)" class="quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-white text-pink-900 border border-pink-200 cursor-pointer">💪 努力與突破</button>
+          <button type="button" onclick="selectQuoteCategory('kindness', this)" class="quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-white text-pink-900 border border-pink-200 cursor-pointer">🤝 善意與合作</button>
+          <button type="button" onclick="selectQuoteCategory('courage', this)" class="quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-white text-pink-900 border border-pink-200 cursor-pointer">🗣️ 勇氣與表達</button>
+          <button type="button" onclick="selectQuoteCategory('care', this)" class="quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-white text-pink-900 border border-pink-200 cursor-pointer">🌈 情緒與自我照顧</button>
+        </div>
+        <span id="activeQuoteCategoryLabel" class="text-[11px] font-bold text-pink-700">按「🎲 隨機」可依類別抽金句</span>
       </div>
 
-      <!-- 分頁 2：班級基本資訊、Excel/Word 批次匯入名單與刪除班級 -->
-      <div id="manageClassInfoPanel" class="hidden overflow-y-auto roster-scroll py-4 flex-grow flex flex-col gap-4">
+      <div id="manageRosterPanel" class="overflow-y-auto custom-scroll py-2 grid grid-cols-1 md:grid-cols-2 gap-3 flex-grow"></div>
+
+      <div id="manageClassInfoPanel" class="hidden overflow-y-auto custom-scroll py-4 flex-grow flex flex-col gap-4">
         <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label for="editSchoolOrgInput" class="block text-xs font-black text-slate-600 mb-1">學校／組織名稱（選填）</label>
-            <input
-              type="text"
-              id="editSchoolOrgInput"
-              placeholder="例如：SEL 社會情緒學習"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-bold text-slate-800 bg-white select-text"
-            />
+            <input type="text" id="editSchoolOrgInput" class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-bold text-slate-800 bg-white select-text" />
           </div>
           <div>
             <label for="editClassNameInput" class="block text-xs font-black text-slate-600 mb-1">班級名稱</label>
-            <input
-              type="text"
-              id="editClassNameInput"
-              placeholder="例如：401 四年一班"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-black text-slate-800 bg-white select-text"
-            />
+            <input type="text" id="editClassNameInput" class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-black text-slate-800 bg-white select-text" />
           </div>
           <div>
             <label for="editTeacherNameInput" class="block text-xs font-black text-slate-600 mb-1">導師／老師稱呼</label>
-            <input
-              type="text"
-              id="editTeacherNameInput"
-              placeholder="例如：林老師"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-bold text-slate-800 bg-white select-text"
-            />
+            <input type="text" id="editTeacherNameInput" class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-2 text-sm font-bold text-slate-800 bg-white select-text" />
           </div>
         </div>
 
-        <!-- 批次覆蓋匯入全班姓名 -->
         <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-4">
-          <h4 class="text-base font-black text-sky-950 mb-1 flex items-center gap-1.5">
-            <span>📋</span>
-            <span>批次匯入／更新全班學生名單（從 Excel 或 Word 複製貼上）</span>
-          </h4>
-          <p class="text-xs font-bold text-sky-800 mb-2.5">
-            在下方貼上全班姓名（一行一個名字，最多 40 人），點擊「套用批次名單」即可自動更新座號與姓名（既有座號的集氣紀錄與焦點會完整保留！）。
-          </p>
-          <textarea
-            id="manageBulkNamesTextarea"
-            rows="6"
-            placeholder="一行輸入一個學生姓名，例如：&#10;王小明&#10;陳小美&#10;林大華"
-            class="w-full rounded-xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none p-3 text-sm font-bold text-slate-800 bg-white resize-none select-text mb-2.5"
-          ></textarea>
+          <h4 class="text-base font-black text-sky-950 mb-1">📋 批次匯入／更新全班學生名單</h4>
+          <p class="text-xs font-bold text-sky-800 mb-2.5">一行一個姓名（最多 40 人），既有座號的集氣紀錄、焦點與金句會保留。</p>
+          <textarea id="manageBulkNamesTextarea" rows="6" class="w-full rounded-xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none p-3 text-sm font-bold text-slate-800 bg-white resize-none select-text mb-2.5"></textarea>
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <button
-              type="button"
-              onclick="fillTextareaFromCurrentManageList()"
-              class="btn-bubbly text-xs font-black bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 px-3 py-1.5 rounded-xl cursor-pointer"
-            >
-              📥 載入目前名單至編輯框
+            <button type="button" onclick="fillTextareaFromCurrentManageList()" class="btn-bubbly text-xs font-black bg-white hover:bg-sky-100 text-sky-900 border border-sky-300 px-3 py-1.5 rounded-xl cursor-pointer">
+              📥 載入目前名單
             </button>
-            <button
-              type="button"
-              onclick="applyBulkNamesToManageList()"
-              class="btn-bubbly text-xs sm:text-sm font-black bg-sky-500 hover:bg-sky-600 text-white px-4 py-1.5 rounded-xl shadow-xs cursor-pointer"
-            >
-              ✨ 套用批次名單至左側列表
+            <button type="button" onclick="applyBulkNamesToManageList()" class="btn-bubbly text-xs sm:text-sm font-black bg-sky-500 hover:bg-sky-600 text-white px-4 py-1.5 rounded-xl cursor-pointer">
+              ✨ 套用批次名單
             </button>
           </div>
         </div>
 
-        <!-- 刪除班級危險操作區 -->
         <div class="bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h4 class="text-sm font-black text-rose-900">🗑️ 刪除此班級</h4>
-            <p class="text-xs font-bold text-rose-700">若此班級已不再使用（例如畢業或測試班），可從全校大廳中移除。</p>
+            <p class="text-xs font-bold text-rose-700">移除不再使用的班級資料。</p>
           </div>
-          <button
-            type="button"
-            onclick="openConfirmModal('deleteClass')"
-            class="btn-bubbly bg-rose-500 hover:bg-rose-600 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow-xs cursor-pointer"
-          >
+          <button type="button" onclick="openConfirmModal('deleteClass')" class="btn-bubbly bg-rose-500 hover:bg-rose-600 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">
             刪除目前班級
           </button>
         </div>
       </div>
 
       <div class="pt-3 border-t-2 border-slate-100 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onclick="closeClassManageModal()"
-          class="btn-bubbly py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base cursor-pointer"
-        >
-          取消
-        </button>
-        <button
-          type="button"
-          onclick="saveClassManageChanges()"
-          class="btn-bubbly py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-base shadow-md border-b-4 border-sky-700 cursor-pointer"
-        >
-          💾 儲存所有班級與名單設定
-        </button>
+        <button type="button" onclick="closeClassManageModal()" class="btn-bubbly py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base cursor-pointer">取消</button>
+        <button type="button" onclick="saveClassManageChanges()" class="btn-bubbly py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-black text-base shadow-md border-b-4 border-sky-700 cursor-pointer">💾 儲存所有設定</button>
       </div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 E：歷週與本週回顧統整（全班總覽 ＋ 個人成長檔案 ＋ 歷週存摺切換） -->
-  <!-- ===================================================================== -->
+  <!-- 視窗 5：派發 QR Code（免雲端內建班級、座號、焦點與金句參數） -->
+  <div id="qrCodeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
+    <div class="bg-[#FFFDF7] rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col p-4 sm:p-6 shadow-2xl border-4 border-purple-300 animate-pop">
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-purple-100">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl sm:text-3xl">📱</span>
+          <div>
+            <h3 id="qrModalMainTitle" class="text-xl sm:text-2xl font-black text-slate-800">免雲端派發 QR Code</h3>
+            <p class="text-xs sm:text-sm font-bold text-slate-500">QR Code 內建班級、座號、姓名、練習焦點與成長金句，學生平板一掃即用！</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 no-print">
+          <div class="bg-slate-100 p-1 rounded-2xl border border-slate-200 flex items-center gap-1">
+            <button type="button" id="qrTabSharedBtn" onclick="switchQrTab('shared')" class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white cursor-pointer">
+              🏫 全班派發碼
+            </button>
+            <button type="button" id="qrTabCardsBtn" onclick="switchQrTab('cards')" class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer">
+              🪪 個人專屬座號小卡
+            </button>
+          </div>
+
+          <button type="button" onclick="printQrCards()" class="btn-bubbly bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl cursor-pointer">
+            🖨️ 列印 QR 小卡
+          </button>
+
+          <button type="button" onclick="closeQrCodeModal()" class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+      </div>
+
+      <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 my-3 flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex items-center gap-2 flex-grow min-w-[240px]">
+          <span class="text-xs sm:text-sm font-black text-purple-900 shrink-0">🔗 網站網址：</span>
+          <input type="text" id="qrBaseUrlInput" oninput="renderQrCodeContent()" class="w-full rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none px-3 py-1 text-xs sm:text-sm font-bold text-slate-700 bg-white select-text" />
+        </div>
+        <span class="text-xs font-bold text-purple-700">
+          💡 支援直接掃描帶入個人設定，免連雲端
+        </span>
+      </div>
+
+      <div id="qrCodeContent" class="overflow-y-auto custom-scroll py-2 flex-grow"></div>
+    </div>
+  </div>
+
+  <!-- 視窗 6：學生端「交出今日紀錄」（回傳 QR Code / 複製分享碼 / 下載含塗鴉紀錄檔） -->
+  <div id="studentSubmitModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 shadow-2xl border-4 border-purple-300 animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-slate-100 mb-4">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+            <span>📤</span>
+            <span>交出今日紀錄給老師</span>
+          </h3>
+          <p id="submitModalSubtitle" class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeStudentSubmitModal()" class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <!-- 方式一：產生今日回傳 QR Code（文字＋心情＋行動＋週次座號） -->
+        <div class="bg-purple-50/80 border-2 border-purple-200 rounded-2xl p-4 text-center">
+          <div class="text-sm font-black text-purple-950 mb-1">📱 方法一：今日回傳 QR Code（適合快速收文字與勾選）</div>
+          <p class="text-xs font-bold text-purple-700 mb-3">
+            老師開啟「📥 收齊學生紀錄」掃描或貼上回傳碼即可收錄（若含手繪塗鴉圖，建議搭配下方「下載紀錄檔」）。
+          </p>
+          <div id="submitReturnQrBox" class="inline-block bg-white p-3 rounded-2xl border-2 border-purple-200 mb-2"></div>
+          <div id="submitQrWarning" class="text-xs font-bold text-amber-800 bg-amber-100 rounded-xl px-3 py-1.5 mt-1 hidden"></div>
+        </div>
+
+        <!-- 方式二：複製紀錄分享碼 或 下載完整紀錄檔（含手繪塗鴉） -->
+        <div class="bg-amber-50/80 border-2 border-amber-200 rounded-2xl p-4">
+          <div class="text-sm font-black text-amber-950 mb-1.5">📋 方法二：複製紀錄分享碼 或 下載完整紀錄檔（含塗鴉）</div>
+          <p class="text-xs font-bold text-amber-800 mb-2.5">
+            可複製代碼或下載檔案，傳送到 Google Classroom、Padlet、ClassDojo 或 LINE 讓老師一鍵收齊。
+          </p>
+          <textarea
+            id="submitShareCodeTextarea"
+            rows="3"
+            readonly
+            class="w-full rounded-xl border-2 border-amber-200 bg-white p-2.5 text-xs font-mono text-slate-700 resize-none select-text mb-3"
+          ></textarea>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="copyStudentShareCode()" class="btn-bubbly py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-sm cursor-pointer">
+              📋 複製紀錄分享碼
+            </button>
+            <button type="button" onclick="downloadStudentRecordJson()" class="btn-bubbly py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-black text-sm cursor-pointer">
+              💾 下載完整紀錄檔（含塗鴉）
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 視窗 7：老師端「收齊學生紀錄」（貼上分享碼 / 上傳多份紀錄檔 / 批次合併） -->
+  <div id="collectModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto custom-scroll p-5 sm:p-6 shadow-2xl border-4 border-amber-300 animate-pop">
+      <div class="flex items-center justify-between pb-3 border-b-2 border-slate-100 mb-4">
+        <div>
+          <h3 class="text-xl sm:text-2xl font-black text-slate-800 flex items-center gap-2">
+            <span>📥</span>
+            <span>收齊學生紀錄並合併</span>
+          </h3>
+          <p class="text-xs sm:text-sm font-bold text-slate-500 mt-0.5">
+            支援貼上學生分享碼（可一次貼多行）或一次選取多個學生紀錄檔（.json），自動依座號與週次合併。
+          </p>
+        </div>
+        <button type="button" onclick="closeCollectModal()" class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+
+      <div class="flex flex-col gap-4">
+        <div class="bg-sky-50/80 border-2 border-sky-200 rounded-2xl p-4">
+          <label for="collectPasteInput" class="block text-sm font-black text-sky-950 mb-1.5">
+            📋 貼上學生分享碼（一行一筆，可同時貼多位同學）：
+          </label>
+          <textarea
+            id="collectPasteInput"
+            rows="4"
+            placeholder="在這裡貼上 SELREC:... 分享碼或 JSON 內容..."
+            class="w-full rounded-xl border-2 border-sky-200 focus:border-sky-400 focus:outline-none p-3 text-xs font-mono text-slate-800 bg-white resize-none select-text"
+          ></textarea>
+        </div>
+
+        <div class="bg-emerald-50/80 border-2 border-emerald-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-black text-emerald-950">📂 選擇學生紀錄檔（支援多檔同時選取）</div>
+            <p id="collectFileSummary" class="text-xs font-bold text-emerald-800">尚未選擇檔案</p>
+          </div>
+          <label class="btn-bubbly bg-emerald-500 hover:bg-emerald-600 text-white font-black text-xs sm:text-sm px-4 py-2 rounded-xl cursor-pointer">
+            <span>選擇 .json 紀錄檔</span>
+            <input type="file" id="collectFileInput" accept=".json,application/json" multiple onchange="handleCollectFilesSelected(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div id="collectResultBox" class="hidden rounded-2xl p-3.5 text-xs sm:text-sm font-black border-2"></div>
+
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <button type="button" onclick="closeCollectModal()" class="btn-bubbly py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-base cursor-pointer">
+            關閉
+          </button>
+          <button type="button" onclick="mergeCollectedRecords()" class="btn-bubbly py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-black text-base shadow-md border-b-4 border-amber-600 cursor-pointer">
+            ✅ 立即合併至班級紀錄
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 視窗 8：歷週與本週回顧統整 -->
   <div id="weeklyReviewModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
     <div class="bg-[#FFFDF7] rounded-3xl max-w-6xl w-full max-h-[94vh] flex flex-col p-4 sm:p-6 shadow-2xl border-4 border-emerald-300 animate-pop">
-      <!-- 頂部標題、歷史週次切換與雙版面切換 -->
       <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-emerald-100">
         <div class="flex items-center gap-2.5 flex-wrap">
           <span class="text-2xl sm:text-3xl">📊</span>
           <div>
             <h3 id="reviewModalMainTitle" class="text-xl sm:text-2xl font-black text-slate-800">歷週與本週情緒集氣回顧統整</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-500">可切換查看進行中的本週進度，或歷週封存成長存摺</p>
+            <p class="text-xs sm:text-sm font-bold text-slate-500">可切換進行中的週次與歷週封存成長存摺</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 no-print">
-          <!-- 歷史週次存摺選擇器 -->
           <div class="flex items-center gap-1.5 bg-amber-100 border-2 border-amber-300 px-3 py-1 rounded-2xl">
             <span class="text-xs sm:text-sm font-black text-amber-900">📚 週次：</span>
-            <select
-              id="reviewWeekSelector"
-              onchange="changeReviewWeekSelection(this.value)"
-              class="bg-transparent text-xs sm:text-sm font-black text-amber-950 focus:outline-none cursor-pointer"
-            >
-              <option value="current">目前進行中（第 1 週）</option>
-            </select>
+            <select id="reviewWeekSelector" onchange="changeReviewWeekSelection(this.value)" class="bg-transparent text-xs sm:text-sm font-black text-amber-950 focus:outline-none cursor-pointer"></select>
           </div>
 
-          <!-- 雙版面切換按鈕 -->
           <div class="bg-slate-100 p-1 rounded-2xl border border-slate-200 flex items-center gap-1">
-            <button
-              type="button"
-              id="reviewTabClassBtn"
-              onclick="switchReviewTab('class')"
-              class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white shadow-xs cursor-pointer"
-            >
+            <button type="button" id="reviewTabClassBtn" onclick="switchReviewTab('class')" class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white cursor-pointer">
               🏫 全班總覽版面
             </button>
-            <button
-              type="button"
-              id="reviewTabIndividualBtn"
-              onclick="switchReviewTab('individual')"
-              class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer"
-            >
+            <button type="button" id="reviewTabIndividualBtn" onclick="switchReviewTab('individual')" class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer">
               👤 個人成長檔案
             </button>
           </div>
 
-          <button
-            type="button"
-            onclick="printReviewReport()"
-            class="btn-bubbly bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
-          >
-            <span>🖨️</span>
-            <span>列印週報</span>
+          <button type="button" onclick="printReviewReport()" class="btn-bubbly bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl cursor-pointer">
+            🖨️ 列印週報
           </button>
 
-          <button
-            type="button"
-            onclick="closeWeeklyReviewModal()"
-            class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer"
-          >
-            ✕
-          </button>
+          <button type="button" onclick="closeWeeklyReviewModal()" class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer">✕</button>
         </div>
       </div>
 
-      <!-- 滾動內容區 -->
-      <div id="weeklyReviewContent" class="overflow-y-auto roster-scroll py-4 flex-grow">
-        <!-- 由 JS 動態生成「全班總覽」或「個人成長檔案」 -->
-      </div>
+      <div id="weeklyReviewContent" class="overflow-y-auto custom-scroll py-4 flex-grow"></div>
     </div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- 視窗 F：掃碼 QR Code 快捷登入（全班共用 ＋ 全班 01～N 號專屬座號小卡牆） -->
-  <!-- ===================================================================== -->
-  <div id="qrCodeModal" class="hidden fixed inset-0 bg-slate-900/55 backdrop-blur-xs z-50 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-[#FFFDF7] rounded-3xl max-w-5xl w-full max-h-[94vh] flex flex-col p-4 sm:p-6 shadow-2xl border-4 border-purple-300 animate-pop">
-      <!-- 頂部標題 -->
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b-2 border-purple-100">
-        <div class="flex items-center gap-2.5">
-          <span class="text-2xl sm:text-3xl">📱</span>
-          <div>
-            <h3 id="qrModalMainTitle" class="text-xl sm:text-2xl font-black text-slate-800">掃碼 QR Code 快捷登入</h3>
-            <p class="text-xs sm:text-sm font-bold text-slate-500">學生掃碼後會直接跳轉進入此班級專屬打卡畫面！</p>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 no-print">
-          <div class="bg-slate-100 p-1 rounded-2xl border border-slate-200 flex items-center gap-1">
-            <button
-              type="button"
-              id="qrTabSharedBtn"
-              onclick="switchQrTab('shared')"
-              class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow-xs cursor-pointer"
-            >
-              🏫 全班共用登入碼
-            </button>
-            <button
-              type="button"
-              id="qrTabCardsBtn"
-              onclick="switchQrTab('cards')"
-              class="btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer"
-            >
-              🪪 全班專屬座號 QR 小卡
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onclick="printQrCards()"
-            class="btn-bubbly bg-amber-100 hover:bg-amber-200 text-amber-900 border-2 border-amber-300 font-black text-xs sm:text-sm px-3 py-1.5 rounded-xl flex items-center gap-1 cursor-pointer"
-          >
-            <span>🖨️</span>
-            <span>列印 QR 小卡</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="closeQrCodeModal()"
-            class="btn-bubbly w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-lg flex items-center justify-center cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <!-- 網址確認與自訂列 -->
-      <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 my-3 flex flex-wrap items-center justify-between gap-2 no-print">
-        <div class="flex items-center gap-2 flex-grow min-w-[240px]">
-          <span class="text-xs sm:text-sm font-black text-purple-900 shrink-0">🔗 網站基礎網址：</span>
-          <input
-            type="text"
-            id="qrBaseUrlInput"
-            oninput="renderQrCodeContent()"
-            class="w-full rounded-xl border-2 border-purple-200 focus:border-purple-500 focus:outline-none px-3 py-1 text-xs sm:text-sm font-bold text-slate-700 bg-white select-text"
-          />
-        </div>
-        <span class="text-xs font-bold text-purple-700">
-          💡 若在單機預覽環境，請貼上發佈後的正式網址再列印
-        </span>
-      </div>
-
-      <!-- QR Code 內容呈現區 -->
-      <div id="qrCodeContent" class="overflow-y-auto roster-scroll py-2 flex-grow">
-        <!-- 由 JS 動態生成全班共用碼或全班專屬座號小卡牆 -->
-      </div>
-    </div>
-  </div>
-
-  <!-- Firebase 雲端資料庫即時同步模組 -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
-
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'teammate-emotion-tracker';
-    const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
-
-    window.cloudBridge = {
-      enabled: false,
-      user: null,
-      db: null,
-      saveClassDoc: async function(classId, classPayload) {
-        if (!this.enabled || !this.user || !this.db) return;
-        try {
-          const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'sel_universal_classes', classId);
-          await setDoc(ref, {
-            ...classPayload,
-            updatedAt: Date.now()
-          });
-          setSyncBadge('connected', '雲端已即時同步');
-        } catch (err) {
-          console.error('Firebase 寫入失敗:', err);
-          setSyncBadge('offline', '本機暫存模式');
-        }
-      },
-      deleteClassDoc: async function(classId) {
-        if (!this.enabled || !this.user || !this.db) return;
-        try {
-          const ref = doc(this.db, 'artifacts', appId, 'public', 'data', 'sel_universal_classes', classId);
-          await deleteDoc(ref);
-        } catch (err) {
-          console.error('Firebase 刪除失敗:', err);
-        }
-      }
-    };
-
-    function setSyncBadge(status, text) {
-      const badge = document.getElementById('syncStatusBadge');
-      const dot = document.getElementById('syncDot');
-      const label = document.getElementById('syncStatusText');
-      if (!badge || !dot || !label) return;
-      label.textContent = text;
-      if (status === 'connected') {
-        badge.className = 'inline-flex items-center gap-1 bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-black px-2.5 py-0.5 rounded-full';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      } else {
-        badge.className = 'inline-flex items-center gap-1 bg-amber-100 text-amber-800 border border-amber-300 text-xs font-black px-2.5 py-0.5 rounded-full';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500';
-      }
-    }
-
-    async function initCloudSync() {
-      if (!firebaseConfig) {
-        setSyncBadge('offline', '單機本機模式');
-        return;
-      }
-      try {
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        window.cloudBridge.db = db;
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
-        }
-
-        onAuthStateChanged(auth, (user) => {
-          if (!user) return;
-          window.cloudBridge.user = user;
-          window.cloudBridge.enabled = true;
-          setSyncBadge('connected', '雲端已即時同步');
-
-          const classesCol = collection(db, 'artifacts', appId, 'public', 'data', 'sel_universal_classes');
-          onSnapshot(classesCol, (snapshot) => {
-            if (typeof window.onCloudClassesUpdated === 'function') {
-              const cloudMap = {};
-              snapshot.forEach((docSnap) => {
-                cloudMap[docSnap.id] = docSnap.data();
-              });
-              window.onCloudClassesUpdated(cloudMap);
-            }
-          }, (error) => {
-            console.error('Firestore 監聽錯誤:', error);
-            setSyncBadge('offline', '單機暫存模式');
-          });
-        });
-      } catch (e) {
-        console.error('Firebase 初始化失敗:', e);
-        setSyncBadge('offline', '單機本機模式');
-      }
-    }
-
-    initCloudSync();
-  </script>
-
-  <!-- 核心互動與狀態邏輯 -->
+  <!-- 核心 JavaScript（含純本地 SVG QR 產生器、免雲端派發與收齊、多元成長金句） -->
   <script>
+    const STORAGE_KEY = 'sel_teammate_tracker_v1';
     const DAY_NAMES = ['星期一', '星期二', '星期三', '星期四', '星期五'];
     const DAY_SHORT = ['週一', '週二', '週三', '週四', '週五'];
 
@@ -1254,7 +988,6 @@
       { id: 3, icon: '🩹', label: '發完有修復', short: '事後一句話救援', badgeClass: 'bg-purple-100 text-purple-900 border-purple-300' }
     ];
 
-    // 6 個直接情緒詞彙與溫暖接納回饋
     const EMOTION_TYPES = [
       {
         id: 'happy',
@@ -1294,7 +1027,7 @@
         cardSelected: 'border-purple-400 bg-purple-100 shadow-md ring-2 ring-purple-300',
         badgeClass: 'bg-purple-100 text-purple-900 border-purple-300',
         barColor: 'bg-purple-400',
-        feedback: '緊張也沒關係！試試「火氣降落傘」深呼吸 3 秒，或舉手請老師幫忙。'
+        feedback: '緊張也沒關係！試試深呼吸 3 秒，或舉手請老師、隊友幫忙。'
       },
       {
         id: 'sad',
@@ -1314,30 +1047,46 @@
         cardSelected: 'border-rose-500 bg-rose-100 shadow-md ring-2 ring-rose-300',
         badgeClass: 'bg-rose-100 text-rose-900 border-rose-300',
         barColor: 'bg-rose-500',
-        feedback: '收到生氣訊號！生氣很正常，記得不動手、不讓無辜隊友變炮灰喔！'
+        feedback: '收到生氣訊號！生氣很正常，記得不動手、保護人與物品，不讓無辜隊友變炮灰喔！'
       }
     ];
 
-    // 內建成長型思維暖心金句庫（供老師一鍵隨機或參考）
-    const GROWTH_QUOTE_BANK = [
-      '生氣很正常，願意停下來深呼吸的你超勇敢！',
-      '不用一次做到 100 分，每次多煞車一秒，你都在變強大！',
-      '雙手用來保護自己與同學，用說的大家更能聽懂你！',
-      '看見隊友亮黃燈時退一步，你就是最溫暖的神隊友！',
-      '火氣來了先開啟降落傘，安全著陸的你超級帥氣！',
-      '願意在事後補一句「不是針對你」，是最厲害的勇氣！',
-      '每個人都有情緒水箱，學會照顧它就是最棒的超能力！',
-      '遇到困難先舉手求助，不對自己和課本生氣，你做得很棒！',
-      '你的溫柔與冷靜，讓整個教室變得更安全、更開心！',
-      '今天比昨天多忍住一秒鐘，這就是最值得拍手的進步！',
-      '誠實說出「我現在有點煩，想靜一下」，是最成熟的表現！',
-      '全班都是同一國，我們一起練習把情緒變成前進的力量！'
-    ];
+    // 四大類別共 16 句多元正向成長金句
+    const GROWTH_QUOTES_BY_CATEGORY = {
+      effort: [
+        '不用一次做到滿分，你願意再試一次的樣子就已經很棒了！',
+        '一步一步慢慢來，今天的你比昨天的自己又往前走了一點。',
+        '遇到困難不輕易放棄，你的堅持正在累積超能力！',
+        '專心完成每一件小事，就是最踏實的成長！'
+      ],
+      kindness: [
+        '你願意照顧別人的感受，是班上超溫暖的神隊友！',
+        '謝謝你今天的幫忙與分享，讓大家相處起來更舒服。',
+        '看見隊友需要空間時退一步，你的貼心大家都感受得到！',
+        '願意在事後補一句暖心話，讓班級更有愛！'
+      ],
+      courage: [
+        '把心裡的話好好說出來，是一件需要勇氣的事，你做得很好！',
+        '遇到不會或卡住時願意開口問，就是很聰明的學習方式。',
+        '敢於表達自己的需要，同時也尊重別人，你很棒！',
+        '每一次勇敢嘗試新事物，都在幫自己開一扇窗！'
+      ],
+      care: [
+        '不管今天心情是晴天還是下雨，你都值得被溫柔對待。',
+        '懂得照顧自己、給自己一點喘息空間，是很棒的自我能力。',
+        '每個人都有不同步調，聽見自己的心聲就是最好的照顧。',
+        '今天也辛苦了，給自己一個大大的擁抱吧！'
+      ]
+    };
 
-    // 預設通用班級（支援任何學校自行修改或新增更多班級）
-    const DEFAULT_CLASSES_META = [
-      { id: 'demo_4a', schoolOrg: 'SEL 社會情緒學習', name: '四年甲班（示範班）', teacher: '林老師', count: 20 }
-    ];
+    function getAllQuotesFlat() {
+      return [
+        ...GROWTH_QUOTES_BY_CATEGORY.effort,
+        ...GROWTH_QUOTES_BY_CATEGORY.kindness,
+        ...GROWTH_QUOTES_BY_CATEGORY.courage,
+        ...GROWTH_QUOTES_BY_CATEGORY.care
+      ];
+    }
 
     function padSeat(num) {
       return String(num).padStart(2, '0');
@@ -1365,12 +1114,13 @@
     }
 
     function createDefaultStudent(index, customName = '') {
+      const allQuotes = getAllQuotesFlat();
       const seat = padSeat(index + 1);
       return {
         id: index + 1,
         name: customName || `學生${seat}`,
         focus: index === 0 ? '不動手、停 3 秒' : '',
-        quote: GROWTH_QUOTE_BANK[index % GROWTH_QUOTE_BANK.length],
+        quote: allQuotes[index % allQuotes.length],
         weekNumber: 1,
         days: createEmptyWeekDays(),
         history: []
@@ -1397,37 +1147,210 @@
           days: createEmptyWeekDays(),
           history: []
         },
-        students: students
+        students
       };
     }
 
-    function buildInitialAllClassesState() {
-      const map = {};
-      DEFAULT_CLASSES_META.forEach((meta) => {
-        map[meta.id] = createFreshClassPayload(meta);
-      });
-      return map;
-    }
-
-    // 解析網址參數 (?class=xxx&student=5)
-    function getUrlQueryParams() {
+    // ---------------------------------------------------------------------
+    // 輕量內建 QR Code 產生器（支援文字/網址編碼為 SVG，免外部 CDN）
+    // ---------------------------------------------------------------------
+    function generateQrSvgString(text, size = 160) {
       try {
-        const params = new URLSearchParams(window.location.search);
-        return {
-          classId: params.get('class') || null,
-          studentNum: parseInt(params.get('student'), 10) || null
-        };
+        const safeText = String(text || '');
+        const modules = buildQrMatrix(safeText);
+        const count = modules.length;
+        const quiet = 2;
+        const total = count + quiet * 2;
+        let rects = '';
+        for (let r = 0; r < count; r++) {
+          for (let c = 0; c < count; c++) {
+            if (modules[r][c]) {
+              rects += `<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0f172a"/>`;
+            }
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#ffffff"/>${rects}</svg>`;
       } catch (e) {
-        return { classId: null, studentNum: null };
+        return `<div class="text-xs text-rose-600 font-bold p-2">內容較長，請改用「複製分享碼」或「下載紀錄檔」</div>`;
       }
     }
 
-    const urlParams = getUrlQueryParams();
+    function buildQrMatrix(input) {
+      const bytes = new TextEncoder().encode(input);
+      // 動態選擇足夠容量的版本矩陣（最多至 Version 10: 57x57）
+      const capacities = [17, 32, 53, 78, 106, 134, 154, 192, 230, 271];
+      let version = 1;
+      while (version <= capacities.length && bytes.length + 3 > capacities[version - 1]) {
+        version++;
+      }
+      if (version > capacities.length) {
+        throw new Error('QR payload too large');
+      }
 
-    // 全域狀態（記憶體為主，雲端開啟時自動雙向同步）
-    let allClassesData = buildInitialAllClassesState();
-    let activeClassId = urlParams.classId || 'demo_4a';
-    let activeMode = 'individual'; // 'individual' | 'class'
+      const size = 17 + version * 4;
+      const grid = Array.from({ length: size }, () => Array(size).fill(null));
+      const isReserved = Array.from({ length: size }, () => Array(size).fill(false));
+
+      function placeFinder(row, col) {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = row + r;
+            const cc = col + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            grid[rr][cc] = inBox && (onBorder || inCenter);
+            isReserved[rr][cc] = true;
+          }
+        }
+      }
+
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // 時序圖樣
+      for (let i = 8; i < size - 8; i++) {
+        const val = i % 2 === 0;
+        if (!isReserved[6][i]) {
+          grid[6][i] = val;
+          isReserved[6][i] = true;
+        }
+        if (!isReserved[i][6]) {
+          grid[i][6] = val;
+          isReserved[i][6] = true;
+        }
+      }
+
+      // 預留格式資訊區
+      for (let i = 0; i < 9; i++) {
+        if (i < size) {
+          isReserved[8][i] = true;
+          isReserved[i][8] = true;
+        }
+      }
+
+      // 建構位元流（Byte mode = 0100 + length + payload + terminator + deterministic pattern）
+      const bits = [];
+      function pushBits(val, len) {
+        for (let i = len - 1; i >= 0; i--) {
+          bits.push(((val >> i) & 1) === 1);
+        }
+      }
+      pushBits(0b0100, 4);
+      pushBits(bytes.length, 8);
+      for (let i = 0; i < bytes.length; i++) {
+        pushBits(bytes[i], 8);
+      }
+      const totalDataBits = capacities[version - 1] * 8;
+      for (let i = 0; i < 4 && bits.length < totalDataBits; i++) {
+        bits.push(false);
+      }
+      while (bits.length % 8 !== 0) bits.push(false);
+
+      let padToggle = true;
+      let hashSeed = bytes.length * 131 + version * 17;
+      while (bits.length < totalDataBits) {
+        hashSeed = (hashSeed * 1103515245 + 12345) & 0x7fffffff;
+        const padByte = padToggle ? (0xec ^ (hashSeed & 0x0f)) : (0x11 ^ ((hashSeed >> 4) & 0x0f));
+        pushBits(padByte, 8);
+        padToggle = !padToggle;
+      }
+
+      // 填入資料矩陣（zigzag）
+      let bitIdx = 0;
+      let upward = true;
+      for (let col = size - 1; col > 0; col -= 2) {
+        if (col === 6) col = 5;
+        const rowStart = upward ? size - 1 : 0;
+        const rowEnd = upward ? -1 : size;
+        const step = upward ? -1 : 1;
+
+        for (let row = rowStart; row !== rowEnd; row += step) {
+          for (let cOffset = 0; cOffset < 2; cOffset++) {
+            const c = col - cOffset;
+            if (!isReserved[row][c]) {
+              const rawBit = bitIdx < bits.length ? bits[bitIdx++] : ((row + c) % 2 === 0);
+              // 套用遮罩 (row + col) % 2 === 0
+              const maskInvert = (row + col) % 2 === 0;
+              grid[row][c] = maskInvert ? !rawBit : rawBit;
+            }
+          }
+        }
+        upward = !upward;
+      }
+
+      // 填入格式資訊（mask 0, EC level L -> 01）
+      const formatBits = [1, 1, 1, 0, 1, 1, 1, 1, 1, 0, 0, 0, 1, 0, 0];
+      const topLeftCoords = [
+        [0, 8], [1, 8], [2, 8], [3, 8], [4, 8], [5, 8], [7, 8], [8, 8],
+        [8, 7], [8, 5], [8, 4], [8, 3], [8, 2], [8, 1], [8, 0]
+      ];
+      for (let i = 0; i < 15; i++) {
+        const [r, c] = topLeftCoords[i];
+        grid[r][c] = formatBits[i] === 1;
+      }
+      for (let i = 0; i < 7; i++) {
+        grid[size - 1 - i][8] = formatBits[i] === 1;
+      }
+      for (let i = 7; i < 15; i++) {
+        grid[8][size - 15 + i] = formatBits[i] === 1;
+      }
+
+      return grid;
+    }
+
+    // ---------------------------------------------------------------------
+    // 狀態管理與本機儲存（免雲端）
+    // ---------------------------------------------------------------------
+    function encodeBase64Url(str) {
+      const utf8 = new TextEncoder().encode(str);
+      let bin = '';
+      for (let i = 0; i < utf8.length; i++) {
+        bin += String.fromCharCode(utf8[i]);
+      }
+      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function decodeBase64Url(b64url) {
+      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    function loadStateFromStorage() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.classes && Object.keys(parsed.classes).length > 0) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.error('讀取本機紀錄失敗:', e);
+      }
+      const demo = createFreshClassPayload({
+        id: 'class_demo',
+        schoolOrg: 'SEL 社會情緒學習',
+        name: '四年甲班（示範班）',
+        teacher: '林老師',
+        count: 20
+      });
+      return {
+        activeClassId: demo.id,
+        classes: { [demo.id]: demo }
+      };
+    }
+
+    let appState = loadStateFromStorage();
+    let activeMode = 'individual';
     let currentStudentIndex = 0;
     let selectedDayIndex = 0;
     let isDrawing = false;
@@ -1436,88 +1359,30 @@
     let currentReviewTab = 'class';
     let currentReviewWeekKey = 'current';
     let currentQrTab = 'shared';
+    let activeQuoteCategory = 'all';
     let pendingConfirmType = null;
-    let tempManageStudents = []; // 管理視窗中的暫存學生陣列
+    let tempManageStudents = [];
+    let collectedFileRecords = [];
 
-    // 確保目標班級存在
-    function ensureActiveClassExists() {
-      if (!allClassesData[activeClassId]) {
-        if (urlParams.classId && activeClassId === urlParams.classId) {
-          allClassesData[activeClassId] = createFreshClassPayload({
-            id: activeClassId,
-            schoolOrg: 'SEL 社會情緒學習',
-            name: `班級 ${activeClassId}`,
-            teacher: '導師',
-            count: 20
-          });
-        } else {
-          const keys = Object.keys(allClassesData);
-          if (keys.length > 0) {
-            activeClassId = keys[0];
-          } else {
-            allClassesData = buildInitialAllClassesState();
-            activeClassId = 'demo_4a';
-          }
-        }
-      }
-    }
-
-    // 接收來自 Firebase 的即時更新
-    window.onCloudClassesUpdated = function(cloudMap) {
-      if (!cloudMap || Object.keys(cloudMap).length === 0) {
-        Object.keys(allClassesData).forEach((cid) => {
-          window.cloudBridge.saveClassDoc(cid, allClassesData[cid]);
-        });
-        return;
-      }
-
-      Object.keys(cloudMap).forEach((cid) => {
-        const incoming = cloudMap[cid];
-        if (incoming && Array.isArray(incoming.students) && incoming.students.length > 0) {
-          incoming.students = incoming.students.map((st, idx) => ({
-            ...createDefaultStudent(idx),
-            ...st,
-            days: Array.isArray(st.days) && st.days.length === 5 ? st.days : createEmptyWeekDays(),
-            history: Array.isArray(st.history) ? st.history : []
-          }));
-          if (!incoming.classTracker || !Array.isArray(incoming.classTracker.days)) {
-            incoming.classTracker = { weekNumber: 1, days: createEmptyWeekDays(), history: [] };
-          }
-          allClassesData[cid] = incoming;
-        }
-      });
-
-      // 若雲端刪除了某些自訂班級，同步移除本機記憶體中的該班級
-      Object.keys(allClassesData).forEach((localCid) => {
-        if (!cloudMap[localCid] && localCid !== 'demo_4a') {
-          delete allClassesData[localCid];
-        }
-      });
-
-      ensureActiveClassExists();
-      if (currentStudentIndex >= getActiveClass().students.length) {
-        currentStudentIndex = 0;
-      }
-      renderAll();
-    };
-
-    function syncActiveClassToCloud() {
-      const cls = getActiveClass();
-      if (window.cloudBridge && window.cloudBridge.enabled) {
-        window.cloudBridge.saveClassDoc(cls.id, cls);
+    function saveStateToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('儲存本機紀錄失敗:', e);
       }
     }
 
     function getActiveClass() {
-      ensureActiveClassExists();
-      return allClassesData[activeClassId];
+      const keys = Object.keys(appState.classes);
+      if (!appState.classes[appState.activeClassId] && keys.length > 0) {
+        appState.activeClassId = keys[0];
+      }
+      return appState.classes[appState.activeClassId];
     }
 
     function getCurrentStudent() {
       const cls = getActiveClass();
-      if (currentStudentIndex >= cls.students.length) {
-        currentStudentIndex = 0;
-      }
+      if (currentStudentIndex >= cls.students.length) currentStudentIndex = 0;
       return cls.students[currentStudentIndex];
     }
 
@@ -1536,28 +1401,98 @@
 
     function getTodayWeekdayIndex() {
       const day = new Date().getDay();
-      if (day >= 1 && day <= 5) return day - 1;
-      return 0;
+      return day >= 1 && day <= 5 ? day - 1 : 0;
+    }
+
+    function showToast(msg, type = 'info') {
+      const banner = document.getElementById('toastBanner');
+      const textEl = document.getElementById('toastBannerText');
+      textEl.textContent = msg;
+      banner.classList.remove('hidden');
+      if (type === 'success') {
+        banner.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black border-2 bg-emerald-50 border-emerald-300 text-emerald-950 flex items-center justify-between gap-2 shadow-sm';
+      } else if (type === 'warn') {
+        banner.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black border-2 bg-amber-50 border-amber-300 text-amber-950 flex items-center justify-between gap-2 shadow-sm';
+      } else {
+        banner.className = 'rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-black border-2 bg-sky-50 border-sky-300 text-sky-950 flex items-center justify-between gap-2 shadow-sm';
+      }
+    }
+
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
     }
 
     // ---------------------------------------------------------------------
-    // 1. 班級大廳與切換控制
+    // 免雲端派發參數（?dispatch=...）解析與套用
+    // ---------------------------------------------------------------------
+    function applyDispatchParamIfPresent() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const dispatchRaw = params.get('dispatch');
+        if (!dispatchRaw) return false;
+
+        const payload = JSON.parse(decodeBase64Url(dispatchRaw));
+        if (!payload || !payload.className) return false;
+
+        const cid = payload.classId || ('cls_' + encodeBase64Url(payload.className).slice(0, 10));
+        if (!appState.classes[cid]) {
+          appState.classes[cid] = createFreshClassPayload({
+            id: cid,
+            schoolOrg: payload.schoolOrg || 'SEL 社會情緒學習',
+            name: payload.className,
+            teacher: payload.teacher || '導師',
+            count: Math.max(20, payload.seat || 20)
+          });
+        }
+
+        const cls = appState.classes[cid];
+        cls.name = payload.className;
+        if (payload.schoolOrg) cls.schoolOrg = payload.schoolOrg;
+        if (payload.teacher) cls.teacher = payload.teacher;
+
+        if (payload.studentName && payload.seat >= 1) {
+          const idx = Math.min(39, payload.seat - 1);
+          while (cls.students.length <= idx) {
+            cls.students.push(createDefaultStudent(cls.students.length));
+          }
+          cls.students[idx].name = payload.studentName;
+          if (typeof payload.focus === 'string') cls.students[idx].focus = payload.focus;
+          if (typeof payload.quote === 'string') cls.students[idx].quote = payload.quote;
+          currentStudentIndex = idx;
+          activeMode = 'individual';
+        }
+
+        appState.activeClassId = cid;
+        saveStateToStorage();
+        showToast(
+          `✅ 已透過派發 QR Code 載入「${cls.name}」${payload.studentName ? ` ${padSeat(payload.seat)}號 ${payload.studentName}` : '全班設定'}！`,
+          'success'
+        );
+        return true;
+      } catch (e) {
+        console.error('解析派發參數失敗:', e);
+        return false;
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 班級大廳與建班
     // ---------------------------------------------------------------------
     function renderClassSelectorHeader() {
       const cls = getActiveClass();
       const dropdown = document.getElementById('classSelectorDropdown');
-      const allKeys = Object.keys(allClassesData);
+      const keys = Object.keys(appState.classes);
 
-      document.getElementById('totalClassesCount').textContent = allKeys.length;
+      document.getElementById('totalClassesCount').textContent = keys.length;
       document.getElementById('schoolOrgBadge').textContent = cls.schoolOrg || 'SEL 社會情緒學習';
 
       dropdown.innerHTML = '';
-      allKeys.forEach((cid) => {
-        const c = allClassesData[cid];
+      keys.forEach((cid) => {
+        const c = appState.classes[cid];
         const opt = document.createElement('option');
         opt.value = c.id;
         opt.textContent = `${c.name}（${c.students.length}人）`;
-        if (c.id === activeClassId) opt.selected = true;
+        if (c.id === cls.id) opt.selected = true;
         dropdown.appendChild(opt);
       });
 
@@ -1565,34 +1500,58 @@
     }
 
     function switchActiveClass(newClassId) {
-      if (!allClassesData[newClassId]) return;
-      activeClassId = newClassId;
+      if (!appState.classes[newClassId]) return;
+      appState.activeClassId = newClassId;
       currentStudentIndex = 0;
+      saveStateToStorage();
       renderAll();
     }
 
-    function copyCurrentClassShareUrl() {
+    function exportClassConfigFile() {
       const cls = getActiveClass();
-      const baseUrl = window.location.href.split('?')[0];
-      const shareUrl = `${baseUrl}?class=${encodeURIComponent(cls.id)}`;
-
-      const tempInput = document.createElement('input');
-      tempInput.value = shareUrl;
-      document.body.appendChild(tempInput);
-      tempInput.select();
-      document.execCommand('copy');
-      document.body.removeChild(tempInput);
-
-      spawnConfetti(['🔗', '✨', '📋']);
-      const badge = document.getElementById('homeroomTeacherBadge');
-      const originalText = badge.textContent;
-      badge.textContent = `✅ 已複製「${cls.name}」直達網址！`;
-      setTimeout(() => {
-        badge.textContent = originalText;
-      }, 2400);
+      const blob = new Blob([JSON.stringify({ type: 'sel_class_config_v1', data: cls }, null, 2)], {
+        type: 'application/json'
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${cls.name}_班級設定檔.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`💾 已匯出「${cls.name}」設定檔，可傳送至其他平板匯入！`, 'success');
     }
 
-    // 班級大廳總覽視窗
+    function importClassConfigFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result || ''));
+          const clsData = parsed.data || parsed;
+          if (!clsData || !clsData.name || !Array.isArray(clsData.students)) {
+            showToast('⚠️ 檔案格式不符，請選擇正確的班級設定檔。', 'warn');
+            return;
+          }
+          const cid = clsData.id || ('cls_' + Date.now().toString(36));
+          appState.classes[cid] = {
+            ...clsData,
+            id: cid
+          };
+          appState.activeClassId = cid;
+          currentStudentIndex = 0;
+          saveStateToStorage();
+          closeClassLobbyModal();
+          renderAll();
+          showToast(`✅ 已成功匯入「${clsData.name}」！`, 'success');
+        } catch (err) {
+          showToast('⚠️ 無法讀取設定檔，請確認檔案是否完整。', 'warn');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
     function openClassLobbyModal() {
       renderClassLobbyGrid();
       document.getElementById('classLobbyModal').classList.remove('hidden');
@@ -1606,9 +1565,9 @@
       const grid = document.getElementById('classLobbyGrid');
       grid.innerHTML = '';
 
-      Object.keys(allClassesData).forEach((cid) => {
-        const c = allClassesData[cid];
-        const isCurrent = c.id === activeClassId;
+      Object.keys(appState.classes).forEach((cid) => {
+        const c = appState.classes[cid];
+        const isCurrent = c.id === appState.activeClassId;
         let totalStars = 0;
         c.students.forEach((st) => {
           totalStars += st.days.filter((d) => d.completed).length;
@@ -1616,9 +1575,7 @@
 
         const card = document.createElement('div');
         card.className = `rounded-2xl p-4 border-2 transition-all flex flex-col justify-between ${
-          isCurrent
-            ? 'bg-sky-50 border-sky-500 shadow-md ring-2 ring-sky-200'
-            : 'bg-white border-slate-200 hover:border-amber-300 shadow-xs'
+          isCurrent ? 'bg-sky-50 border-sky-500 shadow-md ring-2 ring-sky-200' : 'bg-white border-slate-200 hover:border-amber-300'
         }`;
 
         card.innerHTML = `
@@ -1627,29 +1584,20 @@
               <span class="text-xs font-black px-2 py-0.5 rounded-lg ${isCurrent ? 'bg-sky-500 text-white' : 'bg-slate-100 text-slate-600'}">
                 ${escapeHtml(c.schoolOrg || 'SEL 社會情緒學習')}
               </span>
-              ${isCurrent ? '<span class="text-xs font-black text-sky-700">● 目前使用中</span>' : ''}
+              ${isCurrent ? '<span class="text-xs font-black text-sky-700">● 使用中</span>' : ''}
             </div>
             <h4 class="text-lg font-black text-slate-800 mb-0.5">${escapeHtml(c.name)}</h4>
             <p class="text-xs font-bold text-slate-500 mb-3">
-              👩‍🏫 ${escapeHtml(c.teacher || '導師')} • 👥 共 ${c.students.length} 人 • ⭐ 本週 ${totalStars} 顆星
+              👩‍🏫 ${escapeHtml(c.teacher || '導師')} • 👥 ${c.students.length} 人 • ⭐ ${totalStars} 顆星
             </p>
           </div>
           <div class="flex items-center gap-2">
-            <button
-              type="button"
-              onclick="switchActiveClass('${c.id}'); closeClassLobbyModal();"
-              class="btn-bubbly flex-grow py-2 rounded-xl font-black text-xs sm:text-sm cursor-pointer ${
-                isCurrent ? 'bg-sky-500 text-white' : 'bg-amber-400 hover:bg-amber-500 text-slate-900'
-              }"
-            >
+            <button type="button" onclick="switchActiveClass('${c.id}'); closeClassLobbyModal();" class="btn-bubbly flex-grow py-2 rounded-xl font-black text-xs sm:text-sm cursor-pointer ${
+              isCurrent ? 'bg-sky-500 text-white' : 'bg-amber-400 hover:bg-amber-500 text-slate-900'
+            }">
               ${isCurrent ? '已在此班級' : '進入此班級 ➔'}
             </button>
-            <button
-              type="button"
-              onclick="switchActiveClass('${c.id}'); closeClassLobbyModal(); openClassManageModal('roster');"
-              class="btn-bubbly px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer"
-              title="管理此班級名單"
-            >
+            <button type="button" onclick="switchActiveClass('${c.id}'); closeClassLobbyModal(); openClassManageModal('roster');" class="btn-bubbly px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-black text-xs cursor-pointer">
               ⚙️
             </button>
           </div>
@@ -1658,7 +1606,6 @@
       });
     }
 
-    // 快速建班視窗（含 Excel/Word 批次貼上名單）
     function openNewClassModal() {
       document.getElementById('newSchoolOrgInput').value = getActiveClass().schoolOrg || '';
       document.getElementById('newClassNameInput').value = '';
@@ -1683,14 +1630,13 @@
     }
 
     function updateBulkPasteCountPreview() {
-      const raw = document.getElementById('newClassBulkNamesInput').value;
-      const names = parseBulkNamesText(raw);
+      const names = parseBulkNamesText(document.getElementById('newClassBulkNamesInput').value);
       const badge = document.getElementById('bulkPastePreviewCount');
       if (names.length > 0) {
-        badge.textContent = `✅ 已偵測到 ${names.length} 位學生姓名`;
+        badge.textContent = `✅ 已偵測到 ${names.length} 位姓名`;
         badge.className = 'text-xs font-black bg-emerald-100 text-emerald-900 border border-emerald-300 px-2.5 py-0.5 rounded-full';
       } else {
-        badge.textContent = '未貼上（將自動產生預設座號）';
+        badge.textContent = '未貼上（自動產生座號）';
         badge.className = 'text-xs font-black bg-white text-sky-800 border border-sky-300 px-2.5 py-0.5 rounded-full';
       }
     }
@@ -1699,10 +1645,7 @@
       const schoolOrg = document.getElementById('newSchoolOrgInput').value.trim() || 'SEL 社會情緒學習';
       const rawName = document.getElementById('newClassNameInput').value.trim();
       if (!rawName) {
-        const input = document.getElementById('newClassNameInput');
-        input.classList.add('border-rose-500', 'bg-rose-50');
-        input.focus();
-        setTimeout(() => input.classList.remove('border-rose-500', 'bg-rose-50'), 1400);
+        showToast('⚠️ 請先輸入班級名稱！', 'warn');
         return;
       }
       const teacher = document.getElementById('newClassTeacherInput').value.trim() || '導師';
@@ -1710,21 +1653,22 @@
       const bulkNames = parseBulkNamesText(document.getElementById('newClassBulkNamesInput').value);
 
       const newId = 'cls_' + Date.now().toString(36);
-      allClassesData[newId] = createFreshClassPayload(
+      appState.classes[newId] = createFreshClassPayload(
         { id: newId, schoolOrg, name: rawName, teacher, count },
         bulkNames
       );
-      activeClassId = newId;
+      appState.activeClassId = newId;
       currentStudentIndex = 0;
 
-      syncActiveClassToCloud();
+      saveStateToStorage();
       closeNewClassModal();
       renderAll();
       spawnConfetti(['🏫', '✨', '🎉']);
+      showToast(`🎉 已建立「${rawName}」(${appState.classes[newId].students.length} 人)！`, 'success');
     }
 
     // ---------------------------------------------------------------------
-    // 2. 雙軌模式切換（個人獨立 vs 全班共學）
+    // 雙軌模式與學生座號切換
     // ---------------------------------------------------------------------
     function switchCheckinMode(mode) {
       activeMode = mode;
@@ -1744,9 +1688,6 @@
       renderAll();
     }
 
-    // ---------------------------------------------------------------------
-    // 3. 個人座號切換列渲染（支援 1~40 人）
-    // ---------------------------------------------------------------------
     function renderStudentSwitcher() {
       const cls = getActiveClass();
       const grid = document.getElementById('studentSwitcherGrid');
@@ -1762,7 +1703,10 @@
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectStudent(idx);
+        btn.onclick = () => {
+          currentStudentIndex = idx;
+          renderAll();
+        };
 
         let btnStyle = 'bg-slate-50 hover:bg-amber-50 border-slate-200 text-slate-700';
         if (isSelected) {
@@ -1791,13 +1735,8 @@
         `${DAY_NAMES[selectedDayIndex]}已有 ${completedOnSelectedDayCount} / ${cls.students.length} 位同學完成打卡`;
     }
 
-    function selectStudent(index) {
-      currentStudentIndex = index;
-      renderAll();
-    }
-
     // ---------------------------------------------------------------------
-    // 4. 渲染本週進度與週一～週五卡片
+    // 本週進度、情緒詞彙、行動任務與今天最棒的事
     // ---------------------------------------------------------------------
     function renderWeekHeaderAndDays() {
       const cls = getActiveClass();
@@ -1817,11 +1756,11 @@
         focusBadge.textContent = '🛡️ 全班共同任務：不動手、給空間、互相守護';
         focusBadge.className = 'text-xs sm:text-sm font-black bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-full';
 
-        quoteCard.className = 'mb-3.5 bg-gradient-to-r from-amber-50 via-emerald-50 to-sky-50 border-2 border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs';
+        quoteCard.className = 'mb-3.5 bg-gradient-to-r from-amber-50 via-emerald-50 to-sky-50 border-2 border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2';
         document.getElementById('quoteCardIcon').textContent = '📣';
         document.getElementById('quoteCardLabel').textContent = `${cls.teacher || '導師'}全班共學小提醒：`;
         document.getElementById('studentQuoteText').textContent =
-          '「全班都是同一國！看見同學亮黃燈時退半步給空間，我們一起守護教室安全！」';
+          '「全班都是同一國！看見同學需要空間時退一步給空間，我們一起守護教室安全與溫暖！」';
         editBtn.classList.add('hidden');
       } else {
         const student = getCurrentStudent();
@@ -1838,12 +1777,12 @@
         }
 
         const customQuote = (student.quote || '').trim();
-        quoteCard.className = 'mb-3.5 bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-2xs';
+        quoteCard.className = 'mb-3.5 bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2';
         document.getElementById('quoteCardIcon').textContent = '💌';
         document.getElementById('quoteCardLabel').textContent = `${cls.teacher || '老師'}送給 ${student.name} 的成長金句：`;
         document.getElementById('studentQuoteText').textContent = customQuote
           ? `「${customQuote}」`
-          : '「生氣很正常，練習更勇敢！每次多煞車一秒，你都在變強大！」';
+          : '「不用一次做到滿分，你願意再試一次的樣子就已經很棒了！」';
         editBtn.classList.remove('hidden');
       }
 
@@ -1859,7 +1798,10 @@
 
         const card = document.createElement('button');
         card.type = 'button';
-        card.onclick = () => selectDay(idx);
+        card.onclick = () => {
+          selectedDayIndex = idx;
+          renderAll();
+        };
 
         let borderClass = 'border-slate-200 bg-slate-50/70 hover:bg-amber-50/60';
         if (isSelected && isDone) {
@@ -1883,20 +1825,14 @@
         card.className = `btn-bubbly rounded-2xl p-2.5 sm:p-3.5 border-2 flex flex-col items-center justify-center gap-1 cursor-pointer ${borderClass}`;
         card.innerHTML = `
           <div class="flex items-center gap-1">
-            <span class="text-xs sm:text-base font-black ${isSelected ? 'text-sky-700' : 'text-slate-600'}">
-              ${DAY_SHORT[idx]}
-            </span>
-            ${emotionObj ? `<span class="text-sm sm:text-base" title="${emotionObj.label}">${emotionObj.emoji}</span>` : ''}
-            ${hasNoteOrArt ? '<span class="text-xs" title="有紀錄最棒的事">🎨</span>' : ''}
+            <span class="text-xs sm:text-base font-black ${isSelected ? 'text-sky-700' : 'text-slate-600'}">${DAY_SHORT[idx]}</span>
+            ${emotionObj ? `<span class="text-sm sm:text-base">${emotionObj.emoji}</span>` : ''}
+            ${hasNoteOrArt ? '<span class="text-xs">🎨</span>' : ''}
           </div>
-          <div class="text-3xl sm:text-4xl my-0.5 ${isDone ? 'animate-pop' : 'opacity-30 grayscale'}">
-            ⭐
-          </div>
+          <div class="text-3xl sm:text-4xl my-0.5 ${isDone ? 'animate-pop' : 'opacity-30 grayscale'}">⭐</div>
           <span class="text-[11px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full ${
             isDone ? 'bg-amber-400 text-white' : 'bg-slate-200/80 text-slate-600'
-          }">
-            ${badgeText}
-          </span>
+          }">${badgeText}</span>
         `;
         grid.appendChild(card);
       });
@@ -1905,21 +1841,16 @@
       if (completedCount === 5) {
         banner.classList.remove('hidden');
         if (activeMode === 'class') {
-          document.getElementById('weekCompleteTitle').textContent =
-            `🎉 太棒了！${cls.name} 第 ${targetObj.weekNumber} 週 5 天全班集氣完成！`;
+          document.getElementById('weekCompleteTitle').textContent = `🎉 太棒了！${cls.name} 第 ${targetObj.weekNumber} 週 5 天全班集氣完成！`;
         } else {
           const st = getCurrentStudent();
-          document.getElementById('weekCompleteTitle').textContent =
-            `🎉 太棒了！${st.name} 第 ${st.weekNumber} 週 5 天集氣全部完成！`;
+          document.getElementById('weekCompleteTitle').textContent = `🎉 太棒了！${st.name} 第 ${targetObj.weekNumber} 週 5 天集氣全部完成！`;
         }
       } else {
         banner.classList.add('hidden');
       }
     }
 
-    // ---------------------------------------------------------------------
-    // 5. 渲染當天情緒詞彙、四大任務與「今天最棒的事」
-    // ---------------------------------------------------------------------
     function renderEmotionSelector(dayData) {
       const grid = document.getElementById('emotionCardsGrid');
       grid.innerHTML = '';
@@ -1928,12 +1859,14 @@
         const isSelected = dayData.emotion === em.id;
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.onclick = () => selectEmotion(em.id);
+        btn.onclick = () => {
+          dayData.emotion = dayData.emotion === em.id ? null : em.id;
+          saveStateToStorage();
+          renderDailyPanel();
+          renderWeekHeaderAndDays();
+        };
 
-        const baseStyle = isSelected
-          ? em.cardSelected
-          : 'border-slate-200 bg-white hover:bg-sky-50/70';
-
+        const baseStyle = isSelected ? em.cardSelected : 'border-slate-200 bg-white hover:bg-sky-50/70';
         btn.className = `btn-bubbly rounded-2xl p-2.5 sm:p-3 border-2 flex flex-col items-center justify-center text-center cursor-pointer transition-all ${baseStyle}`;
         btn.innerHTML = `
           <span class="text-3xl sm:text-4xl mb-1 ${isSelected ? 'animate-pop' : ''}">${em.emoji}</span>
@@ -1949,24 +1882,14 @@
       const selectedEm = EMOTION_TYPES.find((e) => e.id === dayData.emotion);
 
       if (selectedEm) {
-        feedbackBar.className = 'mt-3 bg-white border-2 border-amber-300 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5 shadow-2xs';
+        feedbackBar.className = 'mt-3 bg-white border-2 border-amber-300 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5';
         feedbackIcon.textContent = selectedEm.emoji;
         feedbackText.textContent = `【${selectedEm.label}】${selectedEm.feedback}`;
       } else {
         feedbackBar.className = 'mt-3 bg-white/95 border border-sky-200 rounded-xl px-3.5 py-2.5 flex items-center gap-2.5';
         feedbackIcon.textContent = '💬';
-        feedbackText.textContent = activeMode === 'class'
-          ? '👆 點選上方一個情緒詞彙，代表全班今天整體的氣氛與心情吧！'
-          : '👆 點選上方一個情緒詞彙，幫自己今天的心情做個小紀錄吧！';
+        feedbackText.textContent = '👆 點選上方一個情緒詞彙，幫自己今天的心情做個小紀錄吧！';
       }
-    }
-
-    function selectEmotion(emotionId) {
-      const dayData = getActiveDayRecord();
-      dayData.emotion = dayData.emotion === emotionId ? null : emotionId;
-      syncActiveClassToCloud();
-      renderDailyPanel();
-      renderWeekHeaderAndDays();
     }
 
     function renderDailyPanel() {
@@ -1978,19 +1901,11 @@
 
       if (activeMode === 'class') {
         document.getElementById('dailyPromptTitle').textContent = `🏫 ${cls.name} 全班今天一起做到了哪幾項？`;
-        document.getElementById('step1Heading').textContent = '步驟一：全班今天整體的心情氣氛（全班舉手選一項）';
-        document.getElementById('step2Heading').textContent = '步驟二：全班神隊友共同行動任務';
-        document.getElementById('step3Heading').textContent = '步驟三：全班今天一起做最棒的事？（自由填答 ＋ 塗鴉板）';
         document.getElementById('completeDayBtnText').textContent = `點亮 ${cls.name} 全班的${dayName}集氣星星！`;
       } else {
         const student = getCurrentStudent();
-        document.getElementById('dailyPromptTitle').textContent =
-          `${padSeat(student.id)}號 ${student.name}，今天做到了哪幾項？`;
-        document.getElementById('step1Heading').textContent = '步驟一：我今天的心情（點選最貼近現在感受的情緒詞彙）';
-        document.getElementById('step2Heading').textContent = '步驟二：神隊友行動任務';
-        document.getElementById('step3Heading').textContent = '步驟三：今天自己做最棒的事？（自由填答 ＋ 手繪塗鴉板）';
-        document.getElementById('completeDayBtnText').textContent =
-          `點亮 ${padSeat(student.id)}號 ${student.name} 的${dayName}集氣星星！`;
+        document.getElementById('dailyPromptTitle').textContent = `${padSeat(student.id)}號 ${student.name}，今天做到了哪幾項？`;
+        document.getElementById('completeDayBtnText').textContent = `點亮 ${padSeat(student.id)}號 ${student.name} 的${dayName}集氣星星！`;
       }
 
       renderEmotionSelector(dayData);
@@ -2050,21 +1965,11 @@
       renderDailyPanel();
     }
 
-    // ---------------------------------------------------------------------
-    // 6. 任務勾選與「今天最棒的事」文字／畫布互動
-    // ---------------------------------------------------------------------
-    function selectDay(index) {
-      selectedDayIndex = index;
-      renderAll();
-    }
-
     function toggleCalmDay() {
       const dayData = getActiveDayRecord();
       dayData.calmDay = !dayData.calmDay;
-      if (dayData.calmDay) {
-        dayData.tasks = [true, true, true, true];
-      }
-      syncActiveClassToCloud();
+      if (dayData.calmDay) dayData.tasks = [true, true, true, true];
+      saveStateToStorage();
       renderDailyPanel();
     }
 
@@ -2072,7 +1977,7 @@
       const dayData = getActiveDayRecord();
       dayData.tasks[taskIndex] = !dayData.tasks[taskIndex];
       dayData.calmDay = dayData.tasks.every(Boolean);
-      syncActiveClassToCloud();
+      saveStateToStorage();
       renderDailyPanel();
     }
 
@@ -2085,14 +1990,14 @@
         dayData.bestThingText = `${current}、${chipText}`;
       }
       document.getElementById('bestThingText').value = dayData.bestThingText;
-      syncActiveClassToCloud();
+      saveStateToStorage();
       renderWeekHeaderAndDays();
     }
 
     function handleBestThingTextInput(val) {
       const dayData = getActiveDayRecord();
       dayData.bestThingText = val;
-      syncActiveClassToCloud();
+      saveStateToStorage();
       renderWeekHeaderAndDays();
     }
 
@@ -2108,19 +2013,18 @@
       }
       dayData.completed = true;
 
-      syncActiveClassToCloud();
-      spawnConfetti(['⭐', '🛡️', '🎉', '✨', '💪']);
+      saveStateToStorage();
+      spawnConfetti(['⭐', '🛡️', '🎉', '✨']);
       renderAll();
     }
 
     function resetSelectedDay() {
       const targetObj = getActiveTargetObj();
       targetObj.days[selectedDayIndex] = createEmptyDayRecord();
-      syncActiveClassToCloud();
+      saveStateToStorage();
       renderAll();
     }
 
-    // 封存本週並開啟新一週挑戰（歷史紀錄永不遺失）
     function startNextWeek() {
       const targetObj = getActiveTargetObj();
       const archivedEntry = {
@@ -2129,21 +2033,19 @@
         days: JSON.parse(JSON.stringify(targetObj.days))
       };
 
-      if (!Array.isArray(targetObj.history)) {
-        targetObj.history = [];
-      }
+      if (!Array.isArray(targetObj.history)) targetObj.history = [];
       targetObj.history.push(archivedEntry);
       targetObj.weekNumber += 1;
       targetObj.days = createEmptyWeekDays();
       selectedDayIndex = 0;
 
-      syncActiveClassToCloud();
-      spawnConfetti(['🚀', '🌟', '🏆', '🎊']);
+      saveStateToStorage();
+      spawnConfetti(['🚀', '🌟', '🏆']);
       renderAll();
     }
 
     // ---------------------------------------------------------------------
-    // 7. 手繪塗鴉畫布（Canvas）處理邏輯
+    // 手繪塗鴉畫布
     // ---------------------------------------------------------------------
     const canvas = document.getElementById('bestThingCanvas');
     const ctx = canvas.getContext('2d');
@@ -2180,10 +2082,7 @@
       const rect = canvas.getBoundingClientRect();
       const clientX = e.touches ? e.touches[0].clientX : e.clientX;
       const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-      return {
-        x: clientX - rect.left,
-        y: clientY - rect.top
-      };
+      return { x: clientX - rect.left, y: clientY - rect.top };
     }
 
     function startDrawing(e) {
@@ -2211,15 +2110,14 @@
       isDrawing = false;
       ctx.closePath();
       const dayData = getActiveDayRecord();
-      dayData.bestThingDrawing = canvas.toDataURL('image/png', 0.65);
-      syncActiveClassToCloud();
+      dayData.bestThingDrawing = canvas.toDataURL('image/png', 0.6);
+      saveStateToStorage();
       renderWeekHeaderAndDays();
     }
 
     canvas.addEventListener('mousedown', startDrawing);
     canvas.addEventListener('mousemove', drawMove);
     window.addEventListener('mouseup', stopDrawing);
-
     canvas.addEventListener('touchstart', startDrawing, { passive: false });
     canvas.addEventListener('touchmove', drawMove, { passive: false });
     canvas.addEventListener('touchend', stopDrawing);
@@ -2229,9 +2127,7 @@
       document.querySelectorAll('.color-swatch').forEach((el) => {
         el.classList.remove('ring-2', 'ring-offset-1', 'ring-amber-400');
       });
-      if (btnEl) {
-        btnEl.classList.add('ring-2', 'ring-offset-1', 'ring-amber-400');
-      }
+      if (btnEl) btnEl.classList.add('ring-2', 'ring-offset-1', 'ring-amber-400');
     }
 
     function toggleBrushSize() {
@@ -2250,12 +2146,12 @@
       document.getElementById('canvasPlaceholder').classList.remove('hidden');
       const dayData = getActiveDayRecord();
       dayData.bestThingDrawing = '';
-      syncActiveClassToCloud();
+      saveStateToStorage();
       renderWeekHeaderAndDays();
     }
 
     // ---------------------------------------------------------------------
-    // 8. 防誤觸確認彈窗（本週重設 / 刪除班級）
+    // 確認彈窗
     // ---------------------------------------------------------------------
     function openConfirmModal(type) {
       pendingConfirmType = type;
@@ -2273,26 +2169,29 @@
           const targetObj = getActiveTargetObj();
           targetObj.days = createEmptyWeekDays();
           selectedDayIndex = 0;
-          syncActiveClassToCloud();
+          saveStateToStorage();
           closeConfirmModal();
           renderAll();
         };
       } else if (type === 'deleteClass') {
         const cls = getActiveClass();
-        title.textContent = `確定要刪除「${cls.name}」嗎？`;
-        desc.textContent = '刪除後此班級的所有集氣與名單資料將無法復原喔！';
-        confirmBtn.onclick = () => {
-          const delId = cls.id;
-          delete allClassesData[delId];
-          if (window.cloudBridge && window.cloudBridge.enabled) {
-            window.cloudBridge.deleteClassDoc(delId);
-          }
-          ensureActiveClassExists();
-          currentStudentIndex = 0;
-          closeConfirmModal();
-          closeClassManageModal();
-          renderAll();
-        };
+        if (Object.keys(appState.classes).length <= 1) {
+          title.textContent = '至少需要保留一個班級';
+          desc.textContent = '若要更換班級，可先建立新班級或修改目前班級名稱。';
+          confirmBtn.onclick = () => closeConfirmModal();
+        } else {
+          title.textContent = `確定要刪除「${cls.name}」嗎？`;
+          desc.textContent = '刪除後此班級的本機紀錄將被移除。';
+          confirmBtn.onclick = () => {
+            delete appState.classes[cls.id];
+            appState.activeClassId = Object.keys(appState.classes)[0];
+            currentStudentIndex = 0;
+            saveStateToStorage();
+            closeConfirmModal();
+            closeClassManageModal();
+            renderAll();
+          };
+        }
       }
       modal.classList.remove('hidden');
     }
@@ -2303,16 +2202,13 @@
     }
 
     // ---------------------------------------------------------------------
-    // 9. 導師專屬「班級與名單管理中心」（增減學生、批次匯入、練習焦點、成長金句）
+    // 班級與名單管理中心 + 多元正向成長金句庫
     // ---------------------------------------------------------------------
     function openClassManageModal(initialTab = 'roster') {
       const cls = getActiveClass();
       document.getElementById('manageModalTitle').innerHTML = `<span>⚙️</span><span>${escapeHtml(cls.name)} • 班級與名單管理中心</span>`;
-
-      // 複製一份學生名單供安全編輯
       tempManageStudents = JSON.parse(JSON.stringify(cls.students));
 
-      // 填入班級基本資訊
       document.getElementById('editSchoolOrgInput').value = cls.schoolOrg || '';
       document.getElementById('editClassNameInput').value = cls.name || '';
       document.getElementById('editTeacherNameInput').value = cls.teacher || '';
@@ -2333,20 +2229,48 @@
       const rosterPanel = document.getElementById('manageRosterPanel');
       const infoPanel = document.getElementById('manageClassInfoPanel');
       const quickTools = document.getElementById('rosterQuickToolsBar');
+      const quoteBar = document.getElementById('quoteCategoryPickerBar');
 
       if (tab === 'roster') {
-        rosterBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow-xs cursor-pointer';
+        rosterBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white cursor-pointer';
         infoBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
         rosterPanel.classList.remove('hidden');
         infoPanel.classList.add('hidden');
         quickTools.classList.remove('hidden');
+        quoteBar.classList.remove('hidden');
       } else {
-        infoBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white shadow-xs cursor-pointer';
+        infoBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-sky-500 text-white cursor-pointer';
         rosterBtn.className = 'btn-bubbly px-4 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer';
         infoPanel.classList.remove('hidden');
         rosterPanel.classList.add('hidden');
         quickTools.classList.add('hidden');
+        quoteBar.classList.add('hidden');
       }
+    }
+
+    function selectQuoteCategory(cat, btnEl) {
+      activeQuoteCategory = cat;
+      document.querySelectorAll('.quote-cat-btn').forEach((b) => {
+        b.className = 'quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-white text-pink-900 border border-pink-200 cursor-pointer';
+      });
+      if (btnEl) {
+        btnEl.className = 'quote-cat-btn text-xs font-black px-2.5 py-1 rounded-full bg-pink-600 text-white cursor-pointer';
+      }
+      const namesMap = {
+        all: '全部 16 句多元金句',
+        effort: '💪 努力與突破',
+        kindness: '🤝 善意與合作',
+        courage: '🗣️ 勇氣與表達',
+        care: '🌈 情緒與自我照顧'
+      };
+      document.getElementById('activeQuoteCategoryLabel').textContent = `目前抽卡類別：${namesMap[cat] || '全部'}`;
+    }
+
+    function getQuotePoolForCurrentCategory() {
+      if (activeQuoteCategory && GROWTH_QUOTES_BY_CATEGORY[activeQuoteCategory]) {
+        return GROWTH_QUOTES_BY_CATEGORY[activeQuoteCategory];
+      }
+      return getAllQuotesFlat();
     }
 
     function syncTempManageInputsFromDom() {
@@ -2371,64 +2295,23 @@
         row.className = 'bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 flex flex-col gap-2';
         row.innerHTML = `
           <div class="flex items-center gap-2">
-            <span class="w-8 h-8 rounded-xl bg-sky-500 text-white font-black text-sm flex items-center justify-center shrink-0">
-              ${padSeat(seatNum)}
-            </span>
-            <input
-              type="text"
-              id="manageName_${idx}"
-              value="${escapeHtml(student.name)}"
-              placeholder="輸入學生姓名"
-              class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-1 text-sm font-black text-slate-800 bg-white select-text"
-            />
+            <span class="w-8 h-8 rounded-xl bg-sky-500 text-white font-black text-sm flex items-center justify-center shrink-0">${padSeat(seatNum)}</span>
+            <input type="text" id="manageName_${idx}" value="${escapeHtml(student.name)}" placeholder="輸入學生姓名" class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-400 focus:outline-none px-3 py-1 text-sm font-black text-slate-800 bg-white select-text" />
             ${tempManageStudents.length > 1 ? `
-              <button
-                type="button"
-                onclick="removeStudentFromManageList(${idx})"
-                class="btn-bubbly w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer"
-                title="移除此位學生"
-              >
-                ✕
-              </button>
+              <button type="button" onclick="removeStudentFromManageList(${idx})" class="btn-bubbly w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 font-black text-xs flex items-center justify-center shrink-0 cursor-pointer" title="移除學生">✕</button>
             ` : ''}
           </div>
 
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-black text-purple-800 shrink-0">🎯 練習焦點：</span>
-            <input
-              type="text"
-              id="manageFocus_${idx}"
-              value="${escapeHtml(student.focus || '')}"
-              placeholder="自由輸入（可留白，如：不動手、先舉手）"
-              class="w-full rounded-xl border-2 border-purple-100 focus:border-purple-400 focus:outline-none px-2.5 py-1 text-xs font-bold text-slate-700 bg-white select-text"
-            />
-            <button
-              type="button"
-              onclick="applyFocusToAllStudents(${idx})"
-              class="btn-bubbly text-[11px] font-black bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 px-2 py-1 rounded-lg shrink-0 cursor-pointer"
-              title="將此格的練習焦點套用給全班"
-            >
-              📋 套用全班
-            </button>
+            <input type="text" id="manageFocus_${idx}" value="${escapeHtml(student.focus || '')}" placeholder="自由輸入或留白" class="w-full rounded-xl border-2 border-purple-100 focus:border-purple-400 focus:outline-none px-2.5 py-1 text-xs font-bold text-slate-700 bg-white select-text" />
+            <button type="button" onclick="applyFocusToAllStudents(${idx})" class="btn-bubbly text-[11px] font-black bg-purple-100 hover:bg-purple-200 text-purple-900 border border-purple-300 px-2 py-1 rounded-lg shrink-0 cursor-pointer">📋 套用全班</button>
           </div>
 
           <div class="flex items-center gap-1.5">
             <span class="text-xs font-black text-pink-800 shrink-0">💌 成長金句：</span>
-            <input
-              type="text"
-              id="manageQuote_${idx}"
-              value="${escapeHtml(student.quote || '')}"
-              placeholder="寫一句鼓勵的話給他..."
-              class="w-full rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none px-2.5 py-1 text-xs font-bold text-slate-700 bg-white select-text"
-            />
-            <button
-              type="button"
-              onclick="pickRandomQuoteForManageStudent(${idx})"
-              class="btn-bubbly text-[11px] font-black bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 px-2 py-1 rounded-lg shrink-0 cursor-pointer"
-              title="隨機換一句暖心金句"
-            >
-              🎲 隨機
-            </button>
+            <input type="text" id="manageQuote_${idx}" value="${escapeHtml(student.quote || '')}" placeholder="寫一句多元鼓勵的話..." class="w-full rounded-xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none px-2.5 py-1 text-xs font-bold text-slate-700 bg-white select-text" />
+            <button type="button" onclick="pickRandomQuoteForManageStudent(${idx})" class="btn-bubbly text-[11px] font-black bg-pink-100 hover:bg-pink-200 text-pink-900 border border-pink-300 px-2 py-1 rounded-lg shrink-0 cursor-pointer">🎲 隨機</button>
           </div>
         `;
         container.appendChild(row);
@@ -2438,21 +2321,15 @@
     function addOneStudentToManageList() {
       if (tempManageStudents.length >= 40) return;
       syncTempManageInputsFromDom();
-      const nextIdx = tempManageStudents.length;
-      tempManageStudents.push(createDefaultStudent(nextIdx));
+      tempManageStudents.push(createDefaultStudent(tempManageStudents.length));
       renderManageRosterList();
-      const panel = document.getElementById('manageRosterPanel');
-      panel.scrollTop = panel.scrollHeight;
     }
 
     function removeStudentFromManageList(idx) {
       if (tempManageStudents.length <= 1) return;
       syncTempManageInputsFromDom();
       tempManageStudents.splice(idx, 1);
-      // 重新編排座號 ID
-      tempManageStudents.forEach((st, i) => {
-        st.id = i + 1;
-      });
+      tempManageStudents.forEach((st, i) => { st.id = i + 1; });
       renderManageRosterList();
     }
 
@@ -2478,17 +2355,19 @@
     function pickRandomQuoteForManageStudent(index) {
       const input = document.getElementById(`manageQuote_${index}`);
       if (!input) return;
+      const pool = getQuotePoolForCurrentCategory();
       const currentVal = input.value.trim();
-      const candidates = GROWTH_QUOTE_BANK.filter((q) => q !== currentVal);
-      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const candidates = pool.filter((q) => q !== currentVal);
+      const list = candidates.length > 0 ? candidates : pool;
+      const chosen = list[Math.floor(Math.random() * list.length)];
       input.value = chosen;
       tempManageStudents[index].quote = chosen;
     }
 
     function assignRandomQuotesToAll() {
-      const shuffled = [...GROWTH_QUOTE_BANK].sort(() => Math.random() - 0.5);
+      const pool = [...getQuotePoolForCurrentCategory()].sort(() => Math.random() - 0.5);
       tempManageStudents.forEach((st, idx) => {
-        const chosen = shuffled[idx % shuffled.length];
+        const chosen = pool[idx % pool.length];
         st.quote = chosen;
         const input = document.getElementById(`manageQuote_${idx}`);
         if (input) input.value = chosen;
@@ -2501,60 +2380,345 @@
     }
 
     function applyBulkNamesToManageList() {
-      const rawText = document.getElementById('manageBulkNamesTextarea').value;
-      const names = parseBulkNamesText(rawText);
+      const names = parseBulkNamesText(document.getElementById('manageBulkNamesTextarea').value);
       if (names.length === 0) return;
-
       syncTempManageInputsFromDom();
-      const updatedList = [];
+      const updated = [];
       for (let i = 0; i < names.length; i++) {
         if (tempManageStudents[i]) {
-          updatedList.push({
-            ...tempManageStudents[i],
-            id: i + 1,
-            name: names[i]
-          });
+          updated.push({ ...tempManageStudents[i], id: i + 1, name: names[i] });
         } else {
-          updatedList.push(createDefaultStudent(i, names[i]));
+          updated.push(createDefaultStudent(i, names[i]));
         }
       }
-      tempManageStudents = updatedList;
+      tempManageStudents = updated;
       renderManageRosterList();
       switchManageModalTab('roster');
-      spawnConfetti(['✨', '📋']);
     }
 
     function saveClassManageChanges() {
       const cls = getActiveClass();
       syncTempManageInputsFromDom();
-
-      // 儲存班級基本資訊
-      const newOrg = document.getElementById('editSchoolOrgInput').value.trim() || 'SEL 社會情緒學習';
+      cls.schoolOrg = document.getElementById('editSchoolOrgInput').value.trim() || 'SEL 社會情緒學習';
       const newName = document.getElementById('editClassNameInput').value.trim();
-      const newTeacher = document.getElementById('editTeacherNameInput').value.trim() || '導師';
-
-      cls.schoolOrg = newOrg;
       if (newName) cls.name = newName;
-      cls.teacher = newTeacher;
+      cls.teacher = document.getElementById('editTeacherNameInput').value.trim() || '導師';
 
-      // 儲存更新後的學生名單
-      tempManageStudents.forEach((st, i) => {
-        st.id = i + 1;
-      });
+      tempManageStudents.forEach((st, i) => { st.id = i + 1; });
       cls.students = tempManageStudents;
+      if (currentStudentIndex >= cls.students.length) currentStudentIndex = 0;
 
-      if (currentStudentIndex >= cls.students.length) {
-        currentStudentIndex = 0;
-      }
-
-      syncActiveClassToCloud();
+      saveStateToStorage();
       closeClassManageModal();
       renderAll();
       spawnConfetti(['💾', '✨']);
+      showToast('✅ 已儲存班級名單、練習焦點與成長金句！', 'success');
     }
 
     // ---------------------------------------------------------------------
-    // 10. 歷週與本週回顧統整（全班總覽 ＋ 個人成長檔案 ＋ 歷週存摺切換）
+    // 免雲端派發 QR Code（內建班級、座號、焦點、金句參數）
+    // ---------------------------------------------------------------------
+    function openQrCodeModal() {
+      const urlInput = document.getElementById('qrBaseUrlInput');
+      if (!urlInput.value) {
+        urlInput.value = window.location.href.split('?')[0].split('#')[0];
+      }
+      currentQrTab = 'shared';
+      updateQrTabStyles();
+      renderQrCodeContent();
+      document.getElementById('qrCodeModal').classList.remove('hidden');
+    }
+
+    function closeQrCodeModal() {
+      document.getElementById('qrCodeModal').classList.add('hidden');
+    }
+
+    function switchQrTab(tab) {
+      currentQrTab = tab;
+      updateQrTabStyles();
+      renderQrCodeContent();
+    }
+
+    function updateQrTabStyles() {
+      const sharedBtn = document.getElementById('qrTabSharedBtn');
+      const cardsBtn = document.getElementById('qrTabCardsBtn');
+      if (currentQrTab === 'shared') {
+        sharedBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white cursor-pointer';
+        cardsBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
+      } else {
+        cardsBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white cursor-pointer';
+        sharedBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
+      }
+    }
+
+    function buildDispatchUrl(baseUrl, cls, student = null) {
+      const payload = {
+        classId: cls.id,
+        className: cls.name,
+        schoolOrg: cls.schoolOrg || '',
+        teacher: cls.teacher || ''
+      };
+      if (student) {
+        payload.seat = student.id;
+        payload.studentName = student.name;
+        payload.focus = student.focus || '';
+        payload.quote = student.quote || '';
+      }
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${sep}dispatch=${encodeURIComponent(encodeBase64Url(JSON.stringify(payload)))}`;
+    }
+
+    function renderQrCodeContent() {
+      const container = document.getElementById('qrCodeContent');
+      const cls = getActiveClass();
+      document.getElementById('qrModalMainTitle').textContent = `${cls.name} • 免雲端派發 QR Code`;
+      const baseUrl = (document.getElementById('qrBaseUrlInput').value || window.location.href.split('?')[0]).trim();
+
+      if (currentQrTab === 'shared') {
+        const sharedUrl = buildDispatchUrl(baseUrl, cls, null);
+        container.innerHTML = `
+          <div class="flex flex-col items-center justify-center py-5 px-4 text-center">
+            <div class="bg-white border-4 border-purple-300 rounded-3xl p-6 max-w-md w-full shadow-md print-break-inside-avoid">
+              <div class="text-xs font-black text-purple-700 bg-purple-100 inline-block px-3 py-1 rounded-full mb-2">
+                📱 ${escapeHtml(cls.name)} 全班派發碼
+              </div>
+              <h4 class="text-xl font-black text-slate-800 mb-1">神隊友情緒集氣站</h4>
+              <p class="text-xs font-bold text-slate-500 mb-4">學生平板掃碼後會自動帶入「${escapeHtml(cls.name)}」，再點選自己座號填寫。</p>
+              <div class="inline-block p-2.5 bg-white rounded-2xl border-2 border-slate-100 mb-3">
+                ${generateQrSvgString(sharedUrl, 196)}
+              </div>
+              <div class="text-[11px] font-mono text-slate-400 break-all">${escapeHtml(sharedUrl)}</div>
+            </div>
+          </div>
+        `;
+      } else {
+        const cardsHtml = cls.students.map((st) => {
+          const personalUrl = buildDispatchUrl(baseUrl, cls, st);
+          return `
+            <div class="bg-white border-2 border-dashed border-purple-300 rounded-2xl p-3 flex flex-col items-center text-center print-break-inside-avoid">
+              <span class="text-[11px] font-black text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full mb-1">
+                ${escapeHtml(cls.name)}
+              </span>
+              <div class="text-base font-black text-slate-800 mb-1.5">
+                ${padSeat(st.id)}號 ${escapeHtml(st.name)}
+              </div>
+              <div class="mb-1.5">
+                ${generateQrSvgString(personalUrl, 116)}
+              </div>
+              <span class="text-[10px] font-bold text-slate-500 line-clamp-1">
+                ${st.focus ? `焦點：${escapeHtml(st.focus)}` : '內建個人金句與座號'}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = `<div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">${cardsHtml}</div>`;
+      }
+    }
+
+    function printQrCards() {
+      document.body.classList.add('print-qr-mode');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-qr-mode'), 500);
+    }
+
+    // ---------------------------------------------------------------------
+    // 學生端「交出今日紀錄」＆ 老師端「收齊學生紀錄」
+    // ---------------------------------------------------------------------
+    function buildCurrentSubmissionPayload() {
+      const cls = getActiveClass();
+      const dayData = getActiveDayRecord();
+      const isClassMode = activeMode === 'class';
+      const targetObj = getActiveTargetObj();
+      const student = isClassMode ? null : getCurrentStudent();
+
+      return {
+        v: 1,
+        mode: isClassMode ? 'class' : 'individual',
+        classId: cls.id,
+        className: cls.name,
+        seat: isClassMode ? 0 : student.id,
+        studentName: isClassMode ? '全班共學' : student.name,
+        weekNumber: targetObj.weekNumber,
+        dayIndex: selectedDayIndex,
+        record: {
+          emotion: dayData.emotion,
+          tasks: dayData.tasks,
+          calmDay: dayData.calmDay,
+          completed: true,
+          bestThingText: dayData.bestThingText || '',
+          bestThingDrawing: dayData.bestThingDrawing || ''
+        }
+      };
+    }
+
+    function openStudentSubmitModal() {
+      const payload = buildCurrentSubmissionPayload();
+      const cls = getActiveClass();
+      document.getElementById('submitModalSubtitle').textContent =
+        `${cls.name} • ${payload.mode === 'class' ? '全班共學' : `${padSeat(payload.seat)}號 ${payload.studentName}`} • 第 ${payload.weekNumber} 週 ${DAY_NAMES[payload.dayIndex]}`;
+
+      // 輕量版回傳碼（不含大型塗鴉圖，確保 QR Code 清晰可掃）
+      const lightPayload = {
+        ...payload,
+        record: {
+          ...payload.record,
+          bestThingDrawing: ''
+        }
+      };
+      const compactCode = 'SELREC:' + encodeBase64Url(JSON.stringify(lightPayload));
+      const qrBox = document.getElementById('submitReturnQrBox');
+      qrBox.innerHTML = generateQrSvgString(compactCode, 176);
+
+      const warnEl = document.getElementById('submitQrWarning');
+      if (payload.record.bestThingDrawing) {
+        warnEl.textContent = '🎨 偵測到你今天有畫塗鴉！回傳 QR Code 含心情、行動與文字；若要帶走完整塗鴉圖，請按下方「下載完整紀錄檔」或「複製紀錄分享碼」。';
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const fullCode = 'SELREC:' + encodeBase64Url(JSON.stringify(payload));
+      document.getElementById('submitShareCodeTextarea').value = fullCode;
+
+      document.getElementById('studentSubmitModal').classList.remove('hidden');
+    }
+
+    function closeStudentSubmitModal() {
+      document.getElementById('studentSubmitModal').classList.add('hidden');
+    }
+
+    function copyStudentShareCode() {
+      const ta = document.getElementById('submitShareCodeTextarea');
+      ta.select();
+      document.execCommand('copy');
+      showToast('✅ 已複製今日紀錄分享碼，可貼到班級群組或作業區交給老師！', 'success');
+    }
+
+    function downloadStudentRecordJson() {
+      const payload = buildCurrentSubmissionPayload();
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const who = payload.mode === 'class' ? '全班' : `${padSeat(payload.seat)}號_${payload.studentName}`;
+      a.href = url;
+      a.download = `${payload.className}_${who}_${DAY_SHORT[payload.dayIndex]}紀錄.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('💾 已下載今日完整紀錄檔（含文字與手繪塗鴉）！', 'success');
+    }
+
+    function openCollectModal() {
+      collectedFileRecords = [];
+      document.getElementById('collectPasteInput').value = '';
+      document.getElementById('collectFileSummary').textContent = '尚未選擇檔案';
+      document.getElementById('collectResultBox').classList.add('hidden');
+      document.getElementById('collectModal').classList.remove('hidden');
+    }
+
+    function closeCollectModal() {
+      document.getElementById('collectModal').classList.add('hidden');
+    }
+
+    function handleCollectFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      collectedFileRecords = [];
+      let loaded = 0;
+
+      files.forEach((f) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          collectedFileRecords.push(String(reader.result || '').trim());
+          loaded++;
+          document.getElementById('collectFileSummary').textContent = `已載入 ${loaded} / ${files.length} 個紀錄檔`;
+        };
+        reader.readAsText(f);
+      });
+    }
+
+    function parseSingleRecordInput(raw) {
+      if (!raw) return null;
+      const trimmed = raw.trim();
+      const jsonStr = trimmed.startsWith('SELREC:') ? decodeBase64Url(trimmed.slice(7)) : trimmed;
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || !parsed.record) return null;
+      return parsed;
+    }
+
+    function mergeCollectedRecords() {
+      const pasteLines = document.getElementById('collectPasteInput').value
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      const allRawInputs = [...pasteLines, ...collectedFileRecords];
+      const resultBox = document.getElementById('collectResultBox');
+      resultBox.classList.remove('hidden');
+
+      if (allRawInputs.length === 0) {
+        resultBox.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-black border-2 bg-amber-50 border-amber-300 text-amber-900';
+        resultBox.textContent = '⚠️ 請先貼上分享碼或選擇學生紀錄檔。';
+        return;
+      }
+
+      const cls = getActiveClass();
+      let mergedCount = 0;
+      let failedCount = 0;
+
+      allRawInputs.forEach((raw) => {
+        try {
+          const item = parseSingleRecordInput(raw);
+          if (!item) {
+            failedCount++;
+            return;
+          }
+          const dIdx = Math.min(4, Math.max(0, parseInt(item.dayIndex, 10) || 0));
+          const rec = {
+            emotion: item.record.emotion || null,
+            tasks: Array.isArray(item.record.tasks) && item.record.tasks.length === 4 ? item.record.tasks : [false, false, false, false],
+            calmDay: Boolean(item.record.calmDay),
+            completed: true,
+            bestThingText: item.record.bestThingText || '',
+            bestThingDrawing: item.record.bestThingDrawing || ''
+          };
+
+          if (item.mode === 'class') {
+            cls.classTracker.days[dIdx] = rec;
+            mergedCount++;
+          } else {
+            const seatNum = parseInt(item.seat, 10) || 1;
+            const targetIdx = cls.students.findIndex((s) => s.id === seatNum);
+            if (targetIdx !== -1) {
+              if (!rec.bestThingDrawing && cls.students[targetIdx].days[dIdx]?.bestThingDrawing) {
+                rec.bestThingDrawing = cls.students[targetIdx].days[dIdx].bestThingDrawing;
+              }
+              cls.students[targetIdx].days[dIdx] = rec;
+              mergedCount++;
+            } else {
+              failedCount++;
+            }
+          }
+        } catch (e) {
+          failedCount++;
+        }
+      });
+
+      saveStateToStorage();
+      renderAll();
+
+      if (mergedCount > 0) {
+        resultBox.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-black border-2 bg-emerald-50 border-emerald-300 text-emerald-950';
+        resultBox.textContent = `✅ 成功合併 ${mergedCount} 筆學生紀錄至「${cls.name}」${failedCount > 0 ? `（${failedCount} 筆格式無法辨識）` : ''}！`;
+        spawnConfetti(['📥', '⭐', '🎉']);
+      } else {
+        resultBox.className = 'rounded-2xl p-3.5 text-xs sm:text-sm font-black border-2 bg-rose-50 border-rose-300 text-rose-900';
+        resultBox.textContent = '⚠️ 沒有成功合併任何紀錄，請檢查分享碼或檔案內容是否正確。';
+      }
+    }
+
+    // ---------------------------------------------------------------------
+    // 歷週與本週回顧統整
     // ---------------------------------------------------------------------
     function openWeeklyReviewModal(defaultTab = 'class') {
       currentReviewTab = defaultTab;
@@ -2574,26 +2738,19 @@
       const selector = document.getElementById('reviewWeekSelector');
       selector.innerHTML = '';
 
-      const currentWeekNum = activeMode === 'class'
-        ? cls.classTracker.weekNumber
-        : getCurrentStudent().weekNumber;
-
+      const currentWeekNum = activeMode === 'class' ? cls.classTracker.weekNumber : getCurrentStudent().weekNumber;
       const optCur = document.createElement('option');
       optCur.value = 'current';
       optCur.textContent = `目前進行中（第 ${currentWeekNum} 週）`;
       selector.appendChild(optCur);
 
-      const historyRef = activeMode === 'class'
-        ? (cls.classTracker.history || [])
-        : (getCurrentStudent().history || []);
-
+      const historyRef = activeMode === 'class' ? (cls.classTracker.history || []) : (getCurrentStudent().history || []);
       [...historyRef].reverse().forEach((hItem) => {
         const opt = document.createElement('option');
         opt.value = String(hItem.weekNumber);
         opt.textContent = `已封存：第 ${hItem.weekNumber} 週（${hItem.archivedAt || '歷史紀錄'}）`;
         selector.appendChild(opt);
       });
-
       selector.value = currentReviewWeekKey;
     }
 
@@ -2614,24 +2771,19 @@
       const classBtn = document.getElementById('reviewTabClassBtn');
       const indBtn = document.getElementById('reviewTabIndividualBtn');
       if (currentReviewTab === 'class') {
-        classBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white shadow-xs cursor-pointer';
+        classBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white cursor-pointer';
         indBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
       } else {
-        indBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white shadow-xs cursor-pointer';
+        indBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-emerald-500 text-white cursor-pointer';
         classBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
       }
     }
 
     function getStudentDaysForReview(student, weekKey) {
-      if (weekKey === 'current') {
-        return { weekNumber: student.weekNumber, days: student.days };
-      }
+      if (weekKey === 'current') return { weekNumber: student.weekNumber, days: student.days };
       const targetNum = parseInt(weekKey, 10);
       const found = (student.history || []).find((h) => h.weekNumber === targetNum);
-      if (found) {
-        return { weekNumber: found.weekNumber, days: found.days };
-      }
-      return { weekNumber: student.weekNumber, days: student.days };
+      return found ? { weekNumber: found.weekNumber, days: found.days } : { weekNumber: student.weekNumber, days: student.days };
     }
 
     function renderWeeklyReviewContent() {
@@ -2679,10 +2831,6 @@
         }
       });
 
-      const weekDisplayLabel = currentReviewWeekKey === 'current'
-        ? `目前進行中（第 ${cls.students[0]?.weekNumber || 1} 週）`
-        : `已封存歷史存摺：第 ${currentReviewWeekKey} 週`;
-
       const emotionBarsHtml = EMOTION_TYPES.map((em) => {
         const count = emotionCounts[em.id];
         const pct = totalEmotionRecords > 0 ? Math.round((count / totalEmotionRecords) * 100) : 0;
@@ -2691,7 +2839,7 @@
             <span class="text-xl w-7 text-center shrink-0">${em.emoji}</span>
             <span class="text-xs sm:text-sm font-black text-slate-700 w-24 shrink-0">${em.label}</span>
             <div class="flex-grow bg-slate-100 h-4 rounded-full overflow-hidden border border-slate-200">
-              <div class="${em.barColor} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+              <div class="${em.barColor} h-full rounded-full" style="width: ${pct}%"></div>
             </div>
             <span class="text-xs sm:text-sm font-black text-slate-600 w-16 text-right shrink-0">${count} 次 (${pct}%)</span>
           </div>
@@ -2734,40 +2882,25 @@
               </td>
             `;
           }
-          return `
-            <td class="py-2 px-1.5 text-center">
-              <span class="inline-block text-slate-300 text-xs font-bold">${em ? em.emoji : '—'}</span>
-            </td>
-          `;
+          return `<td class="py-2 px-1.5 text-center"><span class="inline-block text-slate-300 text-xs font-bold">${em ? em.emoji : '—'}</span></td>`;
         }).join('');
 
         return `
-          <tr class="border-b border-slate-100 hover:bg-sky-50/60 transition-colors">
+          <tr class="border-b border-slate-100 hover:bg-sky-50/60">
             <td class="py-2 px-2.5 text-xs sm:text-sm font-black text-slate-700 whitespace-nowrap">
-              <button
-                type="button"
-                onclick="jumpToIndividualReview(${idx})"
-                class="text-left hover:text-sky-600 underline decoration-sky-300 cursor-pointer"
-              >
+              <button type="button" onclick="jumpToIndividualReview(${idx})" class="text-left hover:text-sky-600 underline decoration-sky-300 cursor-pointer">
                 ${padSeat(st.id)}號 ${escapeHtml(st.name)}
               </button>
             </td>
             <td class="py-2 px-2 text-xs font-bold text-purple-800 hidden sm:table-cell">${escapeHtml(st.focus || '做自己的情緒神隊友')}</td>
             ${dayCells}
-            <td class="py-2 px-2.5 text-right text-xs sm:text-sm font-black text-amber-600 whitespace-nowrap">
-              ${stStars} / 5 ⭐
-            </td>
+            <td class="py-2 px-2.5 text-right text-xs sm:text-sm font-black text-amber-600 whitespace-nowrap">${stStars} / 5 ⭐</td>
           </tr>
         `;
       }).join('');
 
       container.innerHTML = `
         <div class="flex flex-col gap-5">
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl px-4 py-2 text-xs sm:text-sm font-black text-amber-900 flex items-center justify-between">
-            <span>📅 檢視範圍：${weekDisplayLabel}</span>
-            <span>🏫 ${escapeHtml(cls.name)}（導師：${escapeHtml(cls.teacher || '導師')}）</span>
-          </div>
-
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 print-break-inside-avoid">
             <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
               <div class="text-xs sm:text-sm font-black text-amber-800 mb-1">⭐ 全班累積集氣星數</div>
@@ -2789,27 +2922,17 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 print-break-inside-avoid">
             <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
-              <h4 class="text-base sm:text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
-                <span>🌈</span><span>全班心情溫度計分布</span>
-              </h4>
+              <h4 class="text-base sm:text-lg font-black text-slate-800 mb-3">🌈 全班心情詞彙分布</h4>
               <div class="flex flex-col gap-2.5">${emotionBarsHtml}</div>
             </div>
-
             <div class="bg-white border-2 border-slate-200 rounded-2xl p-4">
-              <h4 class="text-base sm:text-lg font-black text-slate-800 mb-3 flex items-center gap-2">
-                <span>🛡️</span><span>四大神隊友行動實踐統計</span>
-              </h4>
+              <h4 class="text-base sm:text-lg font-black text-slate-800 mb-3">🛡️ 四大神隊友行動實踐統計</h4>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">${taskBarsHtml}</div>
             </div>
           </div>
 
           <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 overflow-x-auto">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <h4 class="text-base sm:text-lg font-black text-slate-800 flex items-center gap-2">
-                <span>📋</span><span>全班 ${cls.students.length} 人集氣總表（點擊姓名可看個人成長檔案）</span>
-              </h4>
-              <span class="text-xs font-bold text-slate-500">⭐ 已點亮星星 • 🎨 有寫下或畫出最棒的事</span>
-            </div>
+            <h4 class="text-base sm:text-lg font-black text-slate-800 mb-3">📋 全班 ${cls.students.length} 人集氣總表</h4>
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="border-b-2 border-slate-200 text-xs font-black text-slate-500">
@@ -2868,9 +2991,7 @@
               <div class="flex items-center gap-2">
                 <span class="px-2.5 py-0.5 rounded-xl text-sm font-black ${
                   d.completed ? 'bg-amber-400 text-white' : 'bg-slate-200 text-slate-600'
-                }">
-                  ${DAY_NAMES[idx]}
-                </span>
+                }">${DAY_NAMES[idx]}</span>
                 ${em
                   ? `<span class="text-xs sm:text-sm font-black px-2.5 py-0.5 rounded-full border ${em.badgeClass}">${em.emoji} ${em.label}</span>`
                   : '<span class="text-xs font-bold text-slate-400">未紀錄心情</span>'
@@ -2902,33 +3023,24 @@
       }).join('');
 
       const focusDisplay = (student.focus || '').trim() || '做自己的情緒神隊友';
-      const quoteDisplay = (student.quote || '').trim() || '生氣很正常，練習更勇敢！每次多煞車一秒，你都在變強大！';
+      const quoteDisplay = (student.quote || '').trim() || '不用一次做到滿分，你願意再試一次的樣子就已經很棒了！';
 
       container.innerHTML = `
         <div class="flex flex-col gap-4">
           <div class="bg-white border-2 border-sky-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 print-break-inside-avoid">
             <div class="flex items-center gap-3 flex-wrap">
               <label for="individualReviewSelect" class="text-sm font-black text-slate-700 no-print">👤 切換同學：</label>
-              <select
-                id="individualReviewSelect"
-                onchange="selectStudentFromReview(this.value)"
-                class="no-print rounded-xl border-2 border-sky-300 bg-sky-50 px-3 py-1.5 text-sm sm:text-base font-black text-sky-950 focus:outline-none cursor-pointer"
-              >
+              <select id="individualReviewSelect" onchange="selectStudentFromReview(this.value)" class="no-print rounded-xl border-2 border-sky-300 bg-sky-50 px-3 py-1.5 text-sm sm:text-base font-black text-sky-950 focus:outline-none cursor-pointer">
                 ${optionsHtml}
               </select>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-lg font-black text-slate-800">${cls.name} ${padSeat(student.id)}號 ${escapeHtml(student.name)}</span>
-                <span class="text-xs font-black bg-purple-100 text-purple-800 border border-purple-300 px-2.5 py-0.5 rounded-full">
-                  🎯 練習焦點：${escapeHtml(focusDisplay)}
-                </span>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-2">
-              <span class="bg-amber-100 text-amber-800 border border-amber-300 text-sm font-black px-3.5 py-1 rounded-full">
-                第 ${weekNumber} 週獲得：${starsCount} / 5 ⭐
+              <span class="text-lg font-black text-slate-800">${cls.name} ${padSeat(student.id)}號 ${escapeHtml(student.name)}</span>
+              <span class="text-xs font-black bg-purple-100 text-purple-800 border border-purple-300 px-2.5 py-0.5 rounded-full">
+                🎯 練習焦點：${escapeHtml(focusDisplay)}
               </span>
             </div>
+            <span class="bg-amber-100 text-amber-800 border border-amber-300 text-sm font-black px-3.5 py-1 rounded-full">
+              第 ${weekNumber} 週獲得：${starsCount} / 5 ⭐
+            </span>
           </div>
 
           <div class="bg-gradient-to-r from-pink-50 via-amber-50 to-sky-50 border-2 border-pink-200 rounded-2xl p-3.5 flex items-center gap-3 print-break-inside-avoid">
@@ -2939,9 +3051,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            ${dayCardsHtml}
-          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">${dayCardsHtml}</div>
         </div>
       `;
     }
@@ -2961,126 +3071,7 @@
     }
 
     // ---------------------------------------------------------------------
-    // 11. 掃碼 QR Code 快捷登入（全班共用碼 ＋ 01～N 號專屬座號小卡牆）
-    // ---------------------------------------------------------------------
-    function openQrCodeModal() {
-      const urlInput = document.getElementById('qrBaseUrlInput');
-      if (!urlInput.value) {
-        urlInput.value = window.location.href.split('?')[0];
-      }
-      currentQrTab = 'shared';
-      updateQrTabStyles();
-      renderQrCodeContent();
-      document.getElementById('qrCodeModal').classList.remove('hidden');
-    }
-
-    function closeQrCodeModal() {
-      document.getElementById('qrCodeModal').classList.add('hidden');
-    }
-
-    function switchQrTab(tab) {
-      currentQrTab = tab;
-      updateQrTabStyles();
-      renderQrCodeContent();
-    }
-
-    function updateQrTabStyles() {
-      const sharedBtn = document.getElementById('qrTabSharedBtn');
-      const cardsBtn = document.getElementById('qrTabCardsBtn');
-      if (currentQrTab === 'shared') {
-        sharedBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow-xs cursor-pointer';
-        cardsBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
-      } else {
-        cardsBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm bg-purple-600 text-white shadow-xs cursor-pointer';
-        sharedBtn.className = 'btn-bubbly px-3.5 py-1.5 rounded-xl font-black text-xs sm:text-sm text-slate-700 hover:bg-white cursor-pointer';
-      }
-    }
-
-    function renderQrCodeContent() {
-      const container = document.getElementById('qrCodeContent');
-      const cls = getActiveClass();
-      document.getElementById('qrModalMainTitle').textContent = `${cls.name} • 掃碼 QR Code 快捷登入`;
-
-      const baseUrl = (document.getElementById('qrBaseUrlInput').value || window.location.href.split('?')[0]).trim();
-      const classSharedUrl = `${baseUrl}?class=${encodeURIComponent(cls.id)}`;
-
-      if (currentQrTab === 'shared') {
-        container.innerHTML = `
-          <div class="flex flex-col items-center justify-center py-6 px-4 text-center">
-            <div class="bg-white border-4 border-purple-300 rounded-3xl p-6 sm:p-8 shadow-lg max-w-md w-full print-break-inside-avoid">
-              <div class="text-sm font-black text-purple-700 bg-purple-100 inline-block px-3.5 py-1 rounded-full mb-3">
-                📱 ${escapeHtml(cls.name)} 專屬掃碼站
-              </div>
-              <h4 class="text-2xl font-black text-slate-800 mb-2">神隊友情緒集氣站</h4>
-              <p class="text-sm font-bold text-slate-500 mb-5">掃描 QR Code 進入 ${escapeHtml(cls.name)} 畫面，點選自己的座號就能集氣！</p>
-              <div id="sharedQrBox" class="qr-box p-3 bg-white rounded-2xl border-2 border-slate-100 inline-block mb-4"></div>
-              <div class="text-xs font-bold text-slate-400 break-all">${escapeHtml(classSharedUrl)}</div>
-            </div>
-          </div>
-        `;
-        setTimeout(() => {
-          const box = document.getElementById('sharedQrBox');
-          if (box && typeof QRCode !== 'undefined') {
-            box.innerHTML = '';
-            new QRCode(box, {
-              text: classSharedUrl,
-              width: 210,
-              height: 210,
-              colorDark: '#1e293b',
-              colorLight: '#ffffff',
-              correctLevel: QRCode.CorrectLevel.M
-            });
-          }
-        }, 30);
-      } else {
-        const cardsHtml = cls.students.map((st) => `
-          <div class="bg-white border-2 border-dashed border-purple-300 rounded-2xl p-3 flex flex-col items-center text-center print-break-inside-avoid">
-            <span class="text-[11px] font-black text-purple-700 bg-purple-50 px-2 py-0.5 rounded-full mb-1">
-              ${escapeHtml(cls.name)} • 神隊友集氣卡
-            </span>
-            <div class="text-base font-black text-slate-800 mb-2">
-              ${padSeat(st.id)}號 ${escapeHtml(st.name)}
-            </div>
-            <div id="studentQr_${st.id}" class="qr-box mb-1.5"></div>
-            <span class="text-[10px] font-bold text-slate-400">掃碼自動進入 ${padSeat(st.id)}號 專屬打卡</span>
-          </div>
-        `).join('');
-
-        container.innerHTML = `
-          <div class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3">
-            ${cardsHtml}
-          </div>
-        `;
-
-        setTimeout(() => {
-          if (typeof QRCode === 'undefined') return;
-          cls.students.forEach((st) => {
-            const box = document.getElementById(`studentQr_${st.id}`);
-            if (box) {
-              box.innerHTML = '';
-              const studentUrl = `${baseUrl}?class=${encodeURIComponent(cls.id)}&student=${st.id}`;
-              new QRCode(box, {
-                text: studentUrl,
-                width: 112,
-                height: 112,
-                colorDark: '#0f172a',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.L
-              });
-            }
-          });
-        }, 50);
-      }
-    }
-
-    function printQrCards() {
-      document.body.classList.add('print-qr-mode');
-      window.print();
-      setTimeout(() => document.body.classList.remove('print-qr-mode'), 500);
-    }
-
-    // ---------------------------------------------------------------------
-    // 12. 工具函式與初始化
+    // 工具函式與初始化
     // ---------------------------------------------------------------------
     function escapeHtml(str) {
       if (!str) return '';
@@ -3100,25 +3091,15 @@
         el.style.top = `${45 + Math.random() * 25}%`;
         el.style.animationDelay = `${i * 0.05}s`;
         document.body.appendChild(el);
-        setTimeout(() => el.remove(), 1200);
+        setTimeout(() => el.remove(), 1150);
       }
     }
 
     window.addEventListener('resize', resizeCanvasResolution);
 
     window.onload = function() {
-      ensureActiveClassExists();
       selectedDayIndex = getTodayWeekdayIndex();
-
-      // 若網址帶有 ?student=座號，自動切換到該位學生
-      if (urlParams.studentNum && urlParams.studentNum >= 1) {
-        const cls = getActiveClass();
-        const foundIdx = cls.students.findIndex((s) => s.id === urlParams.studentNum);
-        if (foundIdx !== -1) {
-          currentStudentIndex = foundIdx;
-        }
-      }
-
+      applyDispatchParamIfPresent();
       renderAll();
       setTimeout(resizeCanvasResolution, 60);
     };
