@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>神隊友情緒集氣站｜雲端一鍵同步版</title>
+  <title>神隊友情緒集氣站｜全校19班・師生分流雲端同步完整版</title>
   <style>
     :root {
       --bg: #f6f8fc;
@@ -147,6 +147,33 @@
       border-radius: 18px;
       width: 100%;
     }
+
+    /* Role Selector Cards */
+    .role-picker {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 8px;
+    }
+    .role-card {
+      background: #fff;
+      border: 2.5px solid var(--border);
+      border-radius: 24px;
+      padding: 28px 22px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .role-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 32px -8px rgba(15, 23, 42, 0.14);
+    }
+    .role-card.student:hover { border-color: var(--primary); background: #f8fbff; }
+    .role-card.teacher:hover { border-color: var(--accent); background: #fffdf7; }
+    .role-emoji { font-size: 3.2rem; display: block; margin-bottom: 10px; }
+    .role-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 6px; }
+    .role-desc { font-size: 0.92rem; color: var(--muted); margin: 0 0 16px; }
 
     /* Cards & Layout */
     .card {
@@ -534,72 +561,94 @@
             神隊友情緒集氣站
             <span class="sync-pill" id="cloudStatusBadge">🟡 單機本機模式</span>
           </h1>
-          <p id="headerSubtitle">純座號隱私・一鍵儲存同步・週末全班共學回顧</p>
+          <p id="headerSubtitle">全校19班內建・純座號隱私・一鍵儲存同步・週末全班共學回顧</p>
         </div>
       </div>
       <div class="topbar-actions">
-        <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 切換入口</button>
+        <button class="btn btn-ghost btn-sm" onclick="goHome()">🏠 切換身分入口</button>
         <button class="btn btn-accent btn-sm" onclick="openAdminGate()">🔐 導師後台</button>
       </div>
     </header>
 
-    <!-- VIEW 1: LANDING GATEWAY (Student vs Teacher) -->
+    <!-- VIEW 1: LANDING GATEWAY (Role Picker -> Dedicated Login Form) -->
     <section id="viewLanding">
-      <div class="grid-2">
-        <!-- Student Entry -->
-        <div class="card" style="border-top: 6px solid var(--primary);">
-          <div class="card-title">🎒 學生集氣入口（個人保密模式）</div>
-          <p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">
-            請選擇班級並輸入<strong>班級通關密碼</strong>與<strong>自己的座號</strong>。填完按「新增儲存」就會自動傳給老師！
-          </p>
-          <div class="form-group">
-            <label class="form-label">1. 選擇班級</label>
-            <select id="stuClassSelect" class="form-control"></select>
+      <!-- Step 0: Choose Who You Are -->
+      <div id="roleChoiceBox">
+        <div class="role-picker">
+          <div class="role-card student" onclick="chooseRole('student')">
+            <span class="role-emoji">🎒</span>
+            <h2 class="role-title" style="color: var(--primary-dark);">我是學生</h2>
+            <p class="role-desc">輸入班級密碼與座號，記錄今天的心情、神隊友行動與塗鴉</p>
+            <span class="btn btn-primary">點我進入學生登入 →</span>
           </div>
-          <div class="form-group">
-            <label class="form-label">2. 班級通關密碼</label>
-            <input type="password" id="stuClassPass" class="form-control" placeholder="請輸入老師給的班級密碼（預設 1234）" />
-          </div>
-          <div class="grid-2" style="gap: 10px;">
-            <div class="form-group">
-              <label class="form-label">3. 我的座號</label>
-              <input type="number" id="stuSeatInput" class="form-control" min="1" max="50" placeholder="例如：5" />
-            </div>
-            <div class="form-group">
-              <label class="form-label">4. 個人密碼（預設為座號）</label>
-              <input type="password" id="stuPinInput" class="form-control" placeholder="預設輸入自己的座號" />
-            </div>
-          </div>
-          <button class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1.05rem;" onclick="studentLogin()">
-            🚀 進入我的集氣站
-          </button>
-          <div style="margin-top: 10px; font-size: 0.82rem; color: var(--muted); text-align: center;">
-            💡 掃描老師發的專屬 QR Code，會自動帶入班級、座號與雲端連線設定！
+          <div class="role-card teacher" onclick="chooseRole('teacher')">
+            <span class="role-emoji">👩‍🏫</span>
+            <h2 class="role-title" style="color: #b45309;">我是老師</h2>
+            <p class="role-desc">管理 101～603 班級人數、派發成長金句與 QR Code、檢視週末回顧</p>
+            <span class="btn btn-accent">點我進入老師後台登入 →</span>
           </div>
         </div>
+      </div>
 
-        <!-- Teacher Entry -->
-        <div class="card" style="border-top: 6px solid var(--accent);">
-          <div class="card-title">🔐 導師管理後台（雲端同步與週末總覽）</div>
-          <p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">
-            設定班級與雙密碼、貼上 Firebase 雲端網址實現多平板自動同步、派發成長金句與 QR Code，並於週末檢視全班回顧。
-          </p>
-          <div class="form-group">
-            <label class="form-label">選擇管理班級</label>
-            <select id="adminClassSelect" class="form-control"></select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">導師後台密碼</label>
-            <input type="password" id="adminPassInput" class="form-control" placeholder="預設密碼：admin" />
-          </div>
-          <button class="btn btn-accent" style="width: 100%; padding: 13px; font-size: 1.05rem;" onclick="adminLogin()">
-            🛠️ 進入導師後台
-          </button>
-          <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
-          <button class="btn btn-outline" style="width: 100%;" onclick="openCreateClassModal()">
-            ➕ 建立新班級（自訂班級名稱、人數與雙密碼）
-          </button>
+      <!-- Step 1A: Student Login Panel -->
+      <div id="studentLoginPanel" class="card hidden" style="max-width: 560px; margin: 0 auto; border-top: 6px solid var(--primary);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div class="card-title" style="margin: 0;">🎒 我是學生・登入集氣站</div>
+          <button class="btn btn-outline btn-sm" onclick="chooseRole(null)">← 重新選擇身分</button>
         </div>
+        <p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">
+          請選擇班級並輸入<strong>班級通關密碼</strong>與<strong>自己的座號</strong>。填完按「新增儲存」就會自動傳給老師！
+        </p>
+        <div class="form-group">
+          <label class="form-label">1. 選擇班級</label>
+          <select id="stuClassSelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">2. 班級通關密碼</label>
+          <input type="password" id="stuClassPass" class="form-control" placeholder="請輸入老師給的班級密碼（預設 1234）" />
+        </div>
+        <div class="grid-2" style="gap: 10px;">
+          <div class="form-group">
+            <label class="form-label">3. 我的座號</label>
+            <input type="number" id="stuSeatInput" class="form-control" min="1" max="50" placeholder="例如：5" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">4. 個人密碼（預設為座號）</label>
+            <input type="password" id="stuPinInput" class="form-control" placeholder="預設輸入自己的座號" />
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width: 100%; padding: 13px; font-size: 1.05rem;" onclick="studentLogin()">
+          🚀 進入我的集氣站
+        </button>
+        <div style="margin-top: 10px; font-size: 0.82rem; color: var(--muted); text-align: center;">
+          💡 掃描老師發的專屬 QR Code，會自動帶入班級、座號與雲端連線設定！
+        </div>
+      </div>
+
+      <!-- Step 1B: Teacher Login Panel -->
+      <div id="teacherLoginPanel" class="card hidden" style="max-width: 560px; margin: 0 auto; border-top: 6px solid var(--accent);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <div class="card-title" style="margin: 0;">👩‍🏫 我是老師・管理後台登入</div>
+          <button class="btn btn-outline btn-sm" onclick="chooseRole(null)">← 重新選擇身分</button>
+        </div>
+        <p style="color: var(--muted); font-size: 0.92rem; margin-top: 0;">
+          全校 <strong>101～603 共 19 班</strong>已預先建好並填入各班人數！導師登入後可微調人數、派發 QR Code 與成長金句，並於週末檢視全班回顧。
+        </p>
+        <div class="form-group">
+          <label class="form-label">選擇管理班級</label>
+          <select id="adminClassSelect" class="form-control"></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">導師後台密碼</label>
+          <input type="password" id="adminPassInput" class="form-control" placeholder="預設密碼：admin" />
+        </div>
+        <button class="btn btn-accent" style="width: 100%; padding: 13px; font-size: 1.05rem;" onclick="adminLogin()">
+          🛠️ 進入導師後台
+        </button>
+        <hr style="border: none; border-top: 1px solid var(--border); margin: 16px 0;" />
+        <button class="btn btn-outline" style="width: 100%;" onclick="openCreateClassModal()">
+          ➕ 額外新增其他班級或輔導小組
+        </button>
       </div>
     </section>
 
@@ -697,7 +746,7 @@
 
         <!-- Admin Navigation Tabs -->
         <div class="tab-bar no-print">
-          <button class="tab-btn active" data-tab="tabSettings" onclick="switchAdminTab('tabSettings', this)">⚙️ 班級・雲端連線與金句</button>
+          <button class="tab-btn active" data-tab="tabSettings" onclick="switchAdminTab('tabSettings', this)">⚙️ 班級人數・雲端與金句</button>
           <button class="tab-btn" data-tab="tabQR" onclick="switchAdminTab('tabQR', this)">📱 派發 QR Code 牆</button>
           <button class="tab-btn" data-tab="tabReview" onclick="switchAdminTab('tabReview', this)">📊 週末全班與個人回顧</button>
         </div>
@@ -711,18 +760,19 @@
               <button class="btn btn-outline btn-sm" onclick="openFirebaseGuideModal()">📖 如何免費取得雲端網址（1分鐘教學）</button>
             </div>
             <p style="font-size: 0.88rem; color: #1e40af; margin: 0 0 10px;">
-              貼上免費的 <strong>Firebase Realtime Database</strong> 網址（例如 <code>https://your-app.firebaseio.com</code>）並按儲存，之後產生的學生 QR Code 會自動包含此連線設定；若留白則維持單機本機使用。
+              貼上免費的 <strong>Firebase Realtime Database</strong> 網址（例如 <code>https://your-app.firebaseio.com</code>）並按儲存，之後產生的學生 QR Code 會自動包含此連線設定；可一次套用至全校 19 班！
             </p>
             <div style="display: flex; flex-wrap: wrap; gap: 8px;">
               <input type="url" id="cfgFirebaseUrl" class="form-control" style="flex: 1; min-width: 260px;" placeholder="https://你的專案名稱-default-rtdb.firebaseio.com" />
-              <button class="btn btn-primary" onclick="saveAndTestCloudUrl()">🔗 儲存並測試雲端連線</button>
+              <button class="btn btn-primary" onclick="saveAndTestCloudUrl(false)">🔗 儲存並測試本班連線</button>
+              <button class="btn btn-success" onclick="saveAndTestCloudUrl(true)">🏫 套用至全校 19 班</button>
             </div>
             <div id="cloudTestResult" style="margin-top: 8px; font-weight: 700; font-size: 0.9rem;"></div>
           </div>
 
           <div class="grid-2">
             <div style="background: #f8fafc; padding: 16px; border-radius: 16px; border: 1px solid var(--border);">
-              <h3 style="margin-top: 0; font-size: 1.05rem;">🏫 班級基本資料與雙密碼設定</h3>
+              <h3 style="margin-top: 0; font-size: 1.05rem;">🏫 班級人數與雙密碼設定</h3>
               <div class="form-group">
                 <label class="form-label">班級名稱</label>
                 <input type="text" id="cfgClassName" class="form-control" />
@@ -741,7 +791,10 @@
                   <input type="text" id="cfgAdminPass" class="form-control" />
                 </div>
               </div>
-              <button class="btn btn-primary" onclick="saveClassConfig()">💾 儲存班級設定</button>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button class="btn btn-primary" onclick="saveClassConfig()">💾 儲存班級設定</button>
+                <button class="btn btn-outline btn-sm" onclick="restoreSchoolPresetCounts()">🔄 重設為全校預設人數</button>
+              </div>
             </div>
 
             <div style="background: #f8fafc; padding: 16px; border-radius: 16px; border: 1px solid var(--border);">
@@ -876,7 +929,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">班級名稱</label>
-        <input type="text" id="newClassName" class="form-control" placeholder="例如：四年一班、資源班A組" />
+        <input type="text" id="newClassName" class="form-control" placeholder="例如：資源班A組" />
       </div>
       <div class="form-group">
         <label class="form-label">班級人數（1～45人）</label>
@@ -912,7 +965,7 @@
         <li>進入專案後，在左側選單點選<strong>「建構 (Build)」➔「Realtime Database」</strong>，按<strong>「建立資料庫」</strong>。</li>
         <li>安全性規則選擇<strong>「以測試模式啟動 (Start in test mode)」</strong>並按啟用。</li>
         <li>複製資料庫畫面最上方那串以 <code>https://</code> 開頭的網址（例如 <code>https://sel-demo-default-rtdb.firebaseio.com</code>）。</li>
-        <li>回到本系統後台貼上該網址并按<strong>「儲存並測試雲端連線」</strong>，即刻完成！</li>
+        <li>回到本系統後台貼上該網址並按<strong>「套用至全校 19 班」</strong>，全校各班即刻完成連線！</li>
       </ol>
       <button class="btn btn-primary" style="width: 100%;" onclick="closeModal('modalFirebaseGuide')">我知道了</button>
     </div>
@@ -1003,7 +1056,16 @@
       ...GROWTH_QUOTES.emotion
     ];
 
-    const STORAGE_KEY = 'teammate_sel_cloud_v4';
+    const SCHOOL_CLASSES = [
+      ['cls_101', '一年級 101 班', 17], ['cls_102', '一年級 102 班', 16], ['cls_103', '一年級 103 班', 16],
+      ['cls_201', '二年級 201 班', 19], ['cls_202', '二年級 202 班', 22], ['cls_203', '二年級 203 班', 22],
+      ['cls_301', '三年級 301 班', 22], ['cls_302', '三年級 302 班', 23], ['cls_303', '三年級 303 班', 23],
+      ['cls_401', '四年級 401 班', 18], ['cls_402', '四年級 402 班', 20], ['cls_403', '四年級 403 班', 19], ['cls_404', '四年級 404 班', 19],
+      ['cls_501', '五年級 501 班', 21], ['cls_502', '五年級 502 班', 20], ['cls_503', '五年級 503 班', 20],
+      ['cls_601', '六年級 601 班', 20], ['cls_602', '六年級 602 班', 21], ['cls_603', '六年級 603 班', 21]
+    ];
+
+    const STORAGE_KEY = 'teammate_sel_school19_v6';
 
     /* =========================================================================
        2. UTF-8 SAFE ENCODING / DECODING (Fixes Chinese Mojibake in QR Links)
@@ -1330,12 +1392,16 @@
       } catch (e) {
         console.warn('Storage load error', e);
       }
-      if (!appState.classes || Object.keys(appState.classes).length === 0) {
-        appState.classes = {
-          'cls_demo401': createClassObject('cls_demo401', '四年一班（示範班）', 20, '1234', 'admin', '')
-        };
-        saveState();
-      }
+      if (!appState.classes) appState.classes = {};
+      // Ensure all 19 school classes exist with exact student counts
+      let added = false;
+      SCHOOL_CLASSES.forEach(([cid, cname, cnt]) => {
+        if (!appState.classes[cid]) {
+          appState.classes[cid] = createClassObject(cid, cname, cnt || 20, '1234', 'admin', '');
+          added = true;
+        }
+      });
+      if (added) saveState();
     }
 
     function saveState() {
@@ -1359,7 +1425,6 @@
       }
     }
 
-    // Cloud REST Helpers (Zero SDK dependency, works directly in single HTML file)
     async function cloudPushStudentRecord(cls, stu) {
       if (!cls.firebaseUrl) return { ok: true, mode: 'local' };
       const endpoint = `${cls.firebaseUrl}/sel_classes/${encodeURIComponent(cls.id)}/students/${stu.seat}.json`;
@@ -1410,7 +1475,6 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
         if (data) {
-          // Firebase may return an array or an object keyed by seat
           const entries = Array.isArray(data) ? data.filter(Boolean) : Object.values(data);
           entries.forEach(remote => {
             if (!remote || !remote.seat) return;
@@ -1446,7 +1510,6 @@
       try {
         const jsonStr = base64UrlToUtf8(d);
         const payload = JSON.parse(jsonStr);
-        // payload: { cid, cname, cnt, cpass, fb, seat, focus, quote }
         if (!payload.cid || !payload.seat) return;
 
         if (!appState.classes[payload.cid]) {
@@ -1461,6 +1524,7 @@
         }
         const cls = appState.classes[payload.cid];
         if (payload.cname) cls.name = payload.cname;
+        if (payload.cnt) cls.count = payload.cnt;
         if (payload.cpass) cls.classPass = payload.cpass;
         if (typeof payload.fb === 'string') cls.firebaseUrl = normalizeFirebaseUrl(payload.fb);
         if (!cls.students[payload.seat]) {
@@ -1474,6 +1538,7 @@
         document.getElementById('stuClassSelect').value = payload.cid;
         if (payload.cpass) document.getElementById('stuClassPass').value = payload.cpass;
         document.getElementById('stuSeatInput').value = payload.seat;
+        chooseRole('student');
         document.getElementById('stuPinInput').focus();
       } catch (err) {
         console.error('Dispatch parse failed:', err);
@@ -1483,29 +1548,43 @@
     /* =========================================================================
        6. NAVIGATION & AUTHENTICATION
        ========================================================================= */
+    function buildGroupedClassOptions(selectedId) {
+      const grades = ['一年級', '二年級', '三年級', '四年級', '五年級', '六年級'];
+      let html = '';
+      const used = new Set();
+
+      grades.forEach(g => {
+        const list = Object.values(appState.classes).filter(c => c.name.startsWith(g));
+        if (list.length > 0) {
+          html += `<optgroup label="${g}">`;
+          list.forEach(cls => {
+            used.add(cls.id);
+            const cloudTag = cls.firebaseUrl ? ' ☁️' : '';
+            html += `<option value="${cls.id}" ${cls.id === selectedId ? 'selected' : ''}>${escapeHtml(cls.name)}（${cls.count}人）${cloudTag}</option>`;
+          });
+          html += `</optgroup>`;
+        }
+      });
+
+      const others = Object.values(appState.classes).filter(c => !used.has(c.id));
+      if (others.length > 0) {
+        html += `<optgroup label="其他班級／小組">`;
+        others.forEach(cls => {
+          const cloudTag = cls.firebaseUrl ? ' ☁️' : '';
+          html += `<option value="${cls.id}" ${cls.id === selectedId ? 'selected' : ''}>${escapeHtml(cls.name)}（${cls.count}人）${cloudTag}</option>`;
+        });
+        html += `</optgroup>`;
+      }
+      return html;
+    }
+
     function refreshLandingSelects() {
       const stuSel = document.getElementById('stuClassSelect');
       const admSel = document.getElementById('adminClassSelect');
-      const prevStu = stuSel.value;
-      const prevAdm = admSel.value;
-      stuSel.innerHTML = '';
-      admSel.innerHTML = '';
-
-      Object.values(appState.classes).forEach(cls => {
-        const cloudTag = cls.firebaseUrl ? ' ☁️' : '';
-        const opt1 = document.createElement('option');
-        opt1.value = cls.id;
-        opt1.textContent = `${cls.name}（${cls.count}人）${cloudTag}`;
-        stuSel.appendChild(opt1);
-
-        const opt2 = document.createElement('option');
-        opt2.value = cls.id;
-        opt2.textContent = `${cls.name}（${cls.count}人）${cloudTag}`;
-        admSel.appendChild(opt2);
-      });
-
-      if (prevStu && appState.classes[prevStu]) stuSel.value = prevStu;
-      if (prevAdm && appState.classes[prevAdm]) admSel.value = prevAdm;
+      const prevStu = stuSel.value || 'cls_101';
+      const prevAdm = admSel.value || 'cls_101';
+      stuSel.innerHTML = buildGroupedClassOptions(prevStu);
+      admSel.innerHTML = buildGroupedClassOptions(prevAdm);
       updateCloudBadge();
     }
 
@@ -1515,15 +1594,29 @@
       });
     }
 
+    function chooseRole(role) {
+      document.getElementById('roleChoiceBox').classList.toggle('hidden', role === 'student' || role === 'teacher');
+      document.getElementById('studentLoginPanel').classList.toggle('hidden', role !== 'student');
+      document.getElementById('teacherLoginPanel').classList.toggle('hidden', role !== 'teacher');
+      if (role === 'student') {
+        document.getElementById('stuSeatInput').focus();
+      } else if (role === 'teacher') {
+        document.getElementById('adminPassInput').focus();
+      }
+    }
+
     function goHome() {
       session.role = 'landing';
       refreshLandingSelects();
+      chooseRole(null);
       showView('viewLanding');
     }
 
     function openAdminGate() {
-      goHome();
-      document.getElementById('adminPassInput').focus();
+      session.role = 'landing';
+      refreshLandingSelects();
+      showView('viewLanding');
+      chooseRole('teacher');
     }
 
     async function studentLogin() {
@@ -1538,7 +1631,6 @@
       if (!seat || seat < 1 || seat > cls.count) return alert(`請輸入正確座號（1 ～ ${cls.count} 號）！`);
 
       if (!cls.students[seat]) cls.students[seat] = createDefaultStudent(seat);
-      // If cloud is enabled, pull latest PIN & progress for this seat first
       if (cls.firebaseUrl) {
         await cloudPullSingleStudent(cls, seat);
       }
@@ -1843,7 +1935,6 @@
         isDrawing = false;
         const stu = getCurrentStudent();
         if (stu) {
-          // Compress slightly with JPEG/PNG to keep payload light for fast cloud sync
           stu.days[session.dayIdx].drawing = canvas.toDataURL('image/png');
           saveState();
         }
@@ -1893,9 +1984,7 @@
       document.getElementById('adminClassTitle').textContent = `🏫 ${cls.name}（共 ${cls.count} 人・純座號隱私管理）`;
 
       const sw = document.getElementById('adminSwitchClass');
-      sw.innerHTML = Object.values(appState.classes).map(c =>
-        `<option value="${c.id}" ${c.id === cls.id ? 'selected' : ''}>${c.name}</option>`
-      ).join('');
+      sw.innerHTML = buildGroupedClassOptions(cls.id);
 
       document.getElementById('cfgFirebaseUrl').value = cls.firebaseUrl || '';
       document.getElementById('cloudTestResult').textContent = cls.firebaseUrl
@@ -1919,17 +2008,21 @@
       renderAdminReview();
     }
 
-    async function saveAndTestCloudUrl() {
+    async function saveAndTestCloudUrl(applyAll) {
       const cls = appState.classes[session.classId];
       const rawUrl = document.getElementById('cfgFirebaseUrl').value.trim();
       const cleanUrl = normalizeFirebaseUrl(rawUrl);
       const resEl = document.getElementById('cloudTestResult');
 
       if (!cleanUrl) {
-        cls.firebaseUrl = '';
+        if (applyAll) {
+          Object.values(appState.classes).forEach(c => c.firebaseUrl = '');
+        } else {
+          cls.firebaseUrl = '';
+        }
         saveState();
         resEl.style.color = '#b45309';
-        resEl.textContent = '🟡 已清除雲端網址，切換回單機本機模式。';
+        resEl.textContent = applyAll ? '🟡 已清除全校雲端網址，切換回單機本機模式。' : '🟡 已清除本班雲端網址，切換回單機本機模式。';
         renderAdminQRCodes();
         return;
       }
@@ -1946,11 +2039,17 @@
         });
         if (!resp.ok) throw new Error('HTTP ' + resp.status + '（請確認資料庫已設為測試模式）');
 
-        cls.firebaseUrl = cleanUrl;
+        if (applyAll) {
+          Object.values(appState.classes).forEach(c => c.firebaseUrl = cleanUrl);
+        } else {
+          cls.firebaseUrl = cleanUrl;
+        }
         saveState();
         await cloudPullAllClassStudents(cls);
         resEl.style.color = '#047857';
-        resEl.textContent = `✅ 雲端連線成功！已自動更新 QR Code 參數，學生按「新增儲存」就會直接同步過來！`;
+        resEl.textContent = applyAll
+          ? `✅ 雲端連線成功，並已套用至全校所有班級！學生按「新增儲存」就會直接同步過來！`
+          : `✅ 雲端連線成功！已自動更新 QR Code 參數，學生按「新增儲存」就會直接同步過來！`;
         renderAdminQRCodes();
         renderAdminReview();
       } catch (err) {
@@ -1978,6 +2077,26 @@
       }
     }
 
+    function restoreSchoolPresetCounts() {
+      if (!confirm('確定要將全校 19 個班級的名稱與人數重設為預設值嗎？（不會清除學生已填寫的集氣紀錄）')) return;
+      SCHOOL_CLASSES.forEach(([cid, cname, cnt]) => {
+        if (!appState.classes[cid]) {
+          appState.classes[cid] = createClassObject(cid, cname, cnt, '1234', 'admin', '');
+        } else {
+          appState.classes[cid].name = cname;
+          appState.classes[cid].count = cnt;
+          for (let s = 1; s <= cnt; s++) {
+            if (!appState.classes[cid].students[s]) {
+              appState.classes[cid].students[s] = createDefaultStudent(s);
+            }
+          }
+        }
+      });
+      saveState();
+      renderAdminView();
+      alert('✅ 已重設為全校 101～603 預設班級與人數！');
+    }
+
     function saveClassConfig() {
       const cls = appState.classes[session.classId];
       const newName = document.getElementById('cfgClassName').value.trim();
@@ -1998,7 +2117,7 @@
       }
       saveState();
       renderAdminView();
-      alert('✅ 班級設定與密碼已儲存！');
+      alert('✅ 班級人數與設定已儲存！');
     }
 
     function renderAdminRosterTable() {
