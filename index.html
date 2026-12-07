@@ -622,25 +622,33 @@
         <!-- Direct Landing QR Code for Classroom Big Screen -->
         <div class="landing-qr-card">
           <div style="flex: 1; min-width: 260px;">
-            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
               <span class="badge badge-blue">📱 教室大屏快速掃碼</span>
               <span class="badge badge-green" id="landingQrCloudTag">已同步班級設定</span>
             </div>
             <h3 style="margin: 0 0 8px; font-size: 1.25rem; color: var(--primary-dark);">學生平板掃描 QR Code 直接進入</h3>
             <p style="margin: 0 0 12px; font-size: 0.92rem; color: var(--muted);">
-              老師可直接投影此畫面讓全班掃描！掃碼後會自動帶入<strong>班級、通關密碼與雲端連線網址</strong>，學生只需輸入自己的座號即可開始集氣。
+              老師可直接投影此畫面讓全班掃描！已採用<strong>超精簡高辨識 QR 碼</strong>，掃碼後會自動帶入班級、通關密碼與雲端連線設定。
             </p>
             <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
               <div>
-                <label class="form-label" style="font-size: 0.84rem;">選擇掃碼班級</label>
+                <label class="form-label" style="font-size: 0.84rem;">1. 選擇掃碼班級</label>
                 <select id="landingQrClassSelect" class="form-control" onchange="renderLandingQR()"></select>
               </div>
               <div>
-                <label class="form-label" style="font-size: 0.84rem;">指定座號（選填）</label>
+                <label class="form-label" style="font-size: 0.84rem;">2. 指定座號（選填）</label>
                 <select id="landingQrSeatSelect" class="form-control" onchange="renderLandingQR()"></select>
               </div>
             </div>
-            <div id="landingQrUrlHint" style="font-size: 0.8rem; color: #475569;"></div>
+            <div style="margin-bottom: 8px;">
+              <label class="form-label" style="font-size: 0.82rem;">3. 網頁公開網址（跨平板掃碼必須為 https:// 網址）</label>
+              <div style="display: flex; gap: 6px;">
+                <input type="url" id="landingBaseUrlInput" class="form-control" style="font-size: 0.88rem; padding: 8px 10px;"
+                  placeholder="https://你的網站網址/teammate_emotion_tracker.html" onchange="saveCustomBaseUrl(this.value)" />
+                <button class="btn btn-outline btn-sm" onclick="renderLandingQR()">🔄 更新</button>
+              </div>
+            </div>
+            <div id="landingQrUrlHint" style="font-size: 0.82rem; color: #475569; font-weight: 700;"></div>
           </div>
           <div class="landing-qr-box">
             <div id="landingQrSvgWrap"></div>
@@ -650,6 +658,7 @@
             <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">
               個人密碼預設為「座號」
             </div>
+            <button class="btn btn-outline btn-sm" style="margin-top: 8px; width: 100%;" onclick="copyLandingQrLink()">📋 複製掃碼連結</button>
           </div>
         </div>
       </div>
@@ -1495,6 +1504,8 @@
       const payload = {
         seat: stu.seat,
         pin: stu.pin,
+        focus: stu.focus || '',
+        quote: stu.quote || '',
         currentWeek: stu.currentWeek,
         days: stu.days,
         archives: stu.archives || [],
@@ -1519,6 +1530,8 @@
         if (!remote) return false;
         const local = cls.students[seat] || createDefaultStudent(seat);
         if (remote.pin) local.pin = remote.pin;
+        if (typeof remote.focus === 'string') local.focus = remote.focus;
+        if (typeof remote.quote === 'string' && remote.quote) local.quote = remote.quote;
         if (remote.currentWeek) local.currentWeek = remote.currentWeek;
         if (Array.isArray(remote.days)) local.days = remote.days;
         if (Array.isArray(remote.archives)) local.archives = remote.archives;
@@ -1573,41 +1586,47 @@
       if (!d) return;
       try {
         const jsonStr = base64UrlToUtf8(d);
-        const payload = JSON.parse(jsonStr);
-        if (!payload.cid) return;
-        const seatNum = parseInt(payload.seat, 10) || 0;
+        const raw = JSON.parse(jsonStr);
+        const cid = raw.c || raw.cid;
+        if (!cid) return;
+        const cname = raw.n || raw.cname || '班級';
+        const cnt = parseInt(raw.m || raw.cnt, 10) || 20;
+        const cpass = raw.p || raw.cpass || '1234';
+        const fb = typeof raw.f === 'string' ? raw.f : (typeof raw.fb === 'string' ? raw.fb : '');
+        const seatNum = parseInt(raw.s !== undefined ? raw.s : raw.seat, 10) || 0;
 
-        if (!appState.classes[payload.cid]) {
-          appState.classes[payload.cid] = createClassObject(
-            payload.cid,
-            payload.cname || '班級',
-            payload.cnt || Math.max(20, seatNum),
-            payload.cpass || '1234',
+        if (!appState.classes[cid]) {
+          appState.classes[cid] = createClassObject(
+            cid,
+            cname,
+            Math.max(cnt, seatNum),
+            cpass,
             'admin',
-            payload.fb || ''
+            fb
           );
         }
-        const cls = appState.classes[payload.cid];
-        if (payload.cname) cls.name = payload.cname;
-        if (payload.cnt) cls.count = payload.cnt;
-        if (payload.cpass) cls.classPass = payload.cpass;
-        if (typeof payload.fb === 'string') cls.firebaseUrl = normalizeFirebaseUrl(payload.fb);
+        const cls = appState.classes[cid];
+        if (cname) cls.name = cname;
+        if (cnt) cls.count = cnt;
+        if (cpass) cls.classPass = cpass;
+        if (fb) cls.firebaseUrl = normalizeFirebaseUrl(fb);
 
         if (seatNum > 0) {
           if (!cls.students[seatNum]) {
             cls.students[seatNum] = createDefaultStudent(seatNum);
           }
-          if (typeof payload.focus === 'string') cls.students[seatNum].focus = payload.focus;
-          if (typeof payload.quote === 'string' && payload.quote) cls.students[seatNum].quote = payload.quote;
+          if (typeof raw.focus === 'string') cls.students[seatNum].focus = raw.focus;
+          if (typeof raw.quote === 'string' && raw.quote) cls.students[seatNum].quote = raw.quote;
         }
         saveState();
 
         refreshLandingSelects();
-        document.getElementById('stuClassSelect').value = payload.cid;
-        if (payload.cpass) document.getElementById('stuClassPass').value = payload.cpass;
+        document.getElementById('stuClassSelect').value = cid;
+        if (cpass) document.getElementById('stuClassPass').value = cpass;
         chooseRole('student');
         if (seatNum > 0) {
           document.getElementById('stuSeatInput').value = seatNum;
+          document.getElementById('stuPinInput').value = String(seatNum);
           document.getElementById('stuPinInput').focus();
         } else {
           document.getElementById('stuSeatInput').value = '';
@@ -1668,16 +1687,73 @@
       updateCloudBadge();
     }
 
+    function getEffectiveBaseUrl() {
+      const savedCustom = localStorage.getItem('teammate_sel_custom_url') || '';
+      const landingInput = document.getElementById('landingBaseUrlInput');
+      const adminInput = document.getElementById('qrBaseUrlInput');
+      if (landingInput && landingInput.value.trim()) return landingInput.value.trim();
+      if (adminInput && adminInput.value.trim()) return adminInput.value.trim();
+      if (savedCustom) return savedCustom;
+      if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+        return window.location.origin + window.location.pathname;
+      }
+      return '';
+    }
+
+    function saveCustomBaseUrl(val) {
+      const clean = (val || '').trim();
+      localStorage.setItem('teammate_sel_custom_url', clean);
+      const lInp = document.getElementById('landingBaseUrlInput');
+      const aInp = document.getElementById('qrBaseUrlInput');
+      if (lInp && lInp.value !== clean) lInp.value = clean;
+      if (aInp && aInp.value !== clean) aInp.value = clean;
+      renderLandingQR();
+    }
+
+    function buildDispatchUrl(cls, seatNum) {
+      const baseUrl = getEffectiveBaseUrl();
+      if (!baseUrl) return '';
+      // Ultra-compact payload so QR Code stays low-density and scans instantaneously!
+      const compactPayload = {
+        c: cls.id,
+        n: cls.name,
+        m: cls.count,
+        p: cls.classPass,
+        f: cls.firebaseUrl || '',
+        s: seatNum || 0
+      };
+      const encoded = utf8ToBase64Url(JSON.stringify(compactPayload));
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      return `${baseUrl}${sep}d=${encoded}`;
+    }
+
+    function copyLandingQrLink() {
+      const cid = document.getElementById('landingQrClassSelect').value || 'cls_101';
+      const seat = parseInt(document.getElementById('landingQrSeatSelect').value, 10) || 0;
+      const cls = appState.classes[cid];
+      const url = buildDispatchUrl(cls, seat);
+      if (!url) return alert('請先在上方填入公開的 https:// 網頁網址！');
+      navigator.clipboard.writeText(url).then(() => {
+        alert('✅ 已複製掃碼直達連結！');
+      }).catch(() => {
+        prompt('請複製以下連結：', url);
+      });
+    }
+
     function renderLandingQR() {
       const qrClassSel = document.getElementById('landingQrClassSelect');
       const qrSeatSel = document.getElementById('landingQrSeatSelect');
       if (!qrClassSel || !qrSeatSel) return;
 
+      const lInp = document.getElementById('landingBaseUrlInput');
+      if (lInp && !lInp.value) {
+        lInp.value = getEffectiveBaseUrl();
+      }
+
       const cid = qrClassSel.value || 'cls_101';
       const cls = appState.classes[cid] || Object.values(appState.classes)[0];
       if (!cls) return;
 
-      // Sync seat dropdown options for this class
       const prevSeat = qrSeatSel.value || '0';
       let seatOpts = `<option value="0">👥 全班通用（學生自填座號）</option>`;
       for (let s = 1; s <= cls.count; s++) {
@@ -1686,26 +1762,22 @@
       qrSeatSel.innerHTML = seatOpts;
       const chosenSeat = parseInt(qrSeatSel.value, 10) || 0;
 
-      const stu = chosenSeat > 0 ? (cls.students[chosenSeat] || createDefaultStudent(chosenSeat)) : null;
-      const dispatchPayload = {
-        cid: cls.id,
-        cname: cls.name,
-        cnt: cls.count,
-        cpass: cls.classPass,
-        fb: cls.firebaseUrl || '',
-        seat: chosenSeat,
-        focus: stu ? (stu.focus || '') : '',
-        quote: stu ? (stu.quote || '') : ''
-      };
+      const fullUrl = buildDispatchUrl(cls, chosenSeat);
+      const wrap = document.getElementById('landingQrSvgWrap');
+      const hintEl = document.getElementById('landingQrUrlHint');
 
-      const encoded = utf8ToBase64Url(JSON.stringify(dispatchPayload));
-      const baseUrl = window.location.origin && window.location.origin !== 'null'
-        ? (window.location.origin + window.location.pathname)
-        : window.location.href.split('?')[0].split('#')[0];
-      const sep = baseUrl.includes('?') ? '&' : '?';
-      const fullUrl = `${baseUrl}${sep}d=${encoded}`;
+      if (!fullUrl) {
+        wrap.innerHTML = `<div style="padding:18px 10px;color:#b45309;font-size:0.86rem;font-weight:700;">
+          ⚠️ 偵測到目前為電腦本機檔案（file://）<br/>請在左側第 3 格貼上公開的 <code>https://</code> 網址即可產生全班可掃描的 QR Code！
+        </div>`;
+        hintEl.style.color = '#b45309';
+        hintEl.textContent = '💡 提示：將此 HTML 上傳至 GitHub Pages 或 Netlify Drop 即可免費取得 https:// 網址。';
+      } else {
+        wrap.innerHTML = QRGen.makeSvg(fullUrl);
+        hintEl.style.color = '#047857';
+        hintEl.textContent = `✅ 已產生高辨識 QR Code（已包含班級「${cls.name}」與密碼參數）`;
+      }
 
-      document.getElementById('landingQrSvgWrap').innerHTML = QRGen.makeSvg(fullUrl);
       document.getElementById('landingQrCaption').textContent = chosenSeat > 0
         ? `${cls.name}・${padSeat(chosenSeat)}號 專屬入口`
         : `${cls.name}（全班 ${cls.count} 人通用入口）`;
@@ -1717,13 +1789,6 @@
       } else {
         tagEl.textContent = '🟡 單機本機模式';
         tagEl.className = 'badge badge-amber';
-      }
-
-      const hintEl = document.getElementById('landingQrUrlHint');
-      if (window.location.protocol === 'file:') {
-        hintEl.innerHTML = '⚠️ 目前為本機檔案預覽（<code>file://</code>），若要讓其他學生平板掃描，請將網頁上傳至 <code>https://</code> 網址後開啟即可掃碼連線。';
-      } else {
-        hintEl.textContent = `掃碼網址已自動包含班級「${cls.name}」參數（UTF-8 中文防亂碼）。`;
       }
     }
 
@@ -2290,10 +2355,13 @@
       tbody.innerHTML = html;
     }
 
-    function updateStudentMeta(seat, field, val) {
+    async function updateStudentMeta(seat, field, val) {
       const cls = appState.classes[session.classId];
       cls.students[seat][field] = val;
       saveState();
+      if (cls.firebaseUrl) {
+        try { await cloudPushStudentRecord(cls, cls.students[seat]); } catch (e) {}
+      }
     }
 
     function applyBulkFocus() {
@@ -2342,26 +2410,20 @@
 
     function renderAdminQRCodes() {
       const cls = appState.classes[session.classId];
-      const baseUrl = document.getElementById('qrBaseUrlInput').value.trim() || (window.location.origin + window.location.pathname);
+      const aInp = document.getElementById('qrBaseUrlInput');
+      if (aInp && !aInp.value) aInp.value = getEffectiveBaseUrl();
+      if (aInp && aInp.value.trim()) {
+        localStorage.setItem('teammate_sel_custom_url', aInp.value.trim());
+      }
       const grid = document.getElementById('adminQrGrid');
+      const testUrl = buildDispatchUrl(cls, 1);
+      if (!testUrl) {
+        grid.innerHTML = `<div style="padding:16px;color:#b45309;font-weight:700;">⚠️ 請先在上方輸入公開的 <code>https://</code> 網址再按「更新 QR Code」！</div>`;
+        return;
+      }
       let html = '';
-
       for (let s = 1; s <= cls.count; s++) {
-        const stu = cls.students[s];
-        const dispatchPayload = {
-          cid: cls.id,
-          cname: cls.name,
-          cnt: cls.count,
-          cpass: cls.classPass,
-          fb: cls.firebaseUrl || '',
-          seat: s,
-          focus: stu.focus || '',
-          quote: stu.quote || ''
-        };
-        const encoded = utf8ToBase64Url(JSON.stringify(dispatchPayload));
-        const sep = baseUrl.includes('?') ? '&' : '?';
-        const fullUrl = `${baseUrl}${sep}d=${encoded}`;
-
+        const fullUrl = buildDispatchUrl(cls, s);
         html += `
           <div class="qr-card">
             <div style="font-size:0.8rem;color:var(--muted);font-weight:700;">${escapeHtml(cls.name)} ${cls.firebaseUrl ? '☁️' : ''}</div>
