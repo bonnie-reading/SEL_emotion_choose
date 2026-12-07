@@ -175,6 +175,36 @@
     .role-title { font-size: 1.4rem; font-weight: 800; margin: 0 0 6px; }
     .role-desc { font-size: 0.92rem; color: var(--muted); margin: 0 0 16px; }
 
+    /* Landing Quick QR Card */
+    .landing-qr-card {
+      background: #ffffff;
+      border: 2.5px solid #bfdbfe;
+      border-radius: 24px;
+      padding: 22px;
+      margin-top: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .landing-qr-box {
+      background: #f8fafc;
+      border: 2px dashed #93c5fd;
+      border-radius: 18px;
+      padding: 14px;
+      text-align: center;
+      min-width: 210px;
+      margin: 0 auto;
+    }
+    .landing-qr-box svg {
+      width: 170px;
+      height: 170px;
+      display: block;
+      margin: 0 auto;
+    }
+
     /* Cards & Layout */
     .card {
       background: var(--card);
@@ -572,7 +602,7 @@
 
     <!-- VIEW 1: LANDING GATEWAY (Role Picker -> Dedicated Login Form) -->
     <section id="viewLanding">
-      <!-- Step 0: Choose Who You Are -->
+      <!-- Step 0: Choose Who You Are + Direct Student Scan QR -->
       <div id="roleChoiceBox">
         <div class="role-picker">
           <div class="role-card student" onclick="chooseRole('student')">
@@ -586,6 +616,40 @@
             <h2 class="role-title" style="color: #b45309;">我是老師</h2>
             <p class="role-desc">管理 101～603 班級人數、派發成長金句與 QR Code、檢視週末回顧</p>
             <span class="btn btn-accent">點我進入老師後台登入 →</span>
+          </div>
+        </div>
+
+        <!-- Direct Landing QR Code for Classroom Big Screen -->
+        <div class="landing-qr-card">
+          <div style="flex: 1; min-width: 260px;">
+            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px;">
+              <span class="badge badge-blue">📱 教室大屏快速掃碼</span>
+              <span class="badge badge-green" id="landingQrCloudTag">已同步班級設定</span>
+            </div>
+            <h3 style="margin: 0 0 8px; font-size: 1.25rem; color: var(--primary-dark);">學生平板掃描 QR Code 直接進入</h3>
+            <p style="margin: 0 0 12px; font-size: 0.92rem; color: var(--muted);">
+              老師可直接投影此畫面讓全班掃描！掃碼後會自動帶入<strong>班級、通關密碼與雲端連線網址</strong>，學生只需輸入自己的座號即可開始集氣。
+            </p>
+            <div class="grid-2" style="gap: 10px; margin-bottom: 10px;">
+              <div>
+                <label class="form-label" style="font-size: 0.84rem;">選擇掃碼班級</label>
+                <select id="landingQrClassSelect" class="form-control" onchange="renderLandingQR()"></select>
+              </div>
+              <div>
+                <label class="form-label" style="font-size: 0.84rem;">指定座號（選填）</label>
+                <select id="landingQrSeatSelect" class="form-control" onchange="renderLandingQR()"></select>
+              </div>
+            </div>
+            <div id="landingQrUrlHint" style="font-size: 0.8rem; color: #475569;"></div>
+          </div>
+          <div class="landing-qr-box">
+            <div id="landingQrSvgWrap"></div>
+            <div id="landingQrCaption" style="margin-top: 8px; font-weight: 800; font-size: 0.92rem; color: var(--primary-dark);">
+              全班通用掃碼入口
+            </div>
+            <div style="font-size: 0.78rem; color: var(--muted); margin-top: 2px;">
+              個人密碼預設為「座號」
+            </div>
           </div>
         </div>
       </div>
@@ -1510,13 +1574,14 @@
       try {
         const jsonStr = base64UrlToUtf8(d);
         const payload = JSON.parse(jsonStr);
-        if (!payload.cid || !payload.seat) return;
+        if (!payload.cid) return;
+        const seatNum = parseInt(payload.seat, 10) || 0;
 
         if (!appState.classes[payload.cid]) {
           appState.classes[payload.cid] = createClassObject(
             payload.cid,
             payload.cname || '班級',
-            payload.cnt || Math.max(20, payload.seat),
+            payload.cnt || Math.max(20, seatNum),
             payload.cpass || '1234',
             'admin',
             payload.fb || ''
@@ -1527,19 +1592,27 @@
         if (payload.cnt) cls.count = payload.cnt;
         if (payload.cpass) cls.classPass = payload.cpass;
         if (typeof payload.fb === 'string') cls.firebaseUrl = normalizeFirebaseUrl(payload.fb);
-        if (!cls.students[payload.seat]) {
-          cls.students[payload.seat] = createDefaultStudent(payload.seat);
+
+        if (seatNum > 0) {
+          if (!cls.students[seatNum]) {
+            cls.students[seatNum] = createDefaultStudent(seatNum);
+          }
+          if (typeof payload.focus === 'string') cls.students[seatNum].focus = payload.focus;
+          if (typeof payload.quote === 'string' && payload.quote) cls.students[seatNum].quote = payload.quote;
         }
-        if (typeof payload.focus === 'string') cls.students[payload.seat].focus = payload.focus;
-        if (typeof payload.quote === 'string' && payload.quote) cls.students[payload.seat].quote = payload.quote;
         saveState();
 
         refreshLandingSelects();
         document.getElementById('stuClassSelect').value = payload.cid;
         if (payload.cpass) document.getElementById('stuClassPass').value = payload.cpass;
-        document.getElementById('stuSeatInput').value = payload.seat;
         chooseRole('student');
-        document.getElementById('stuPinInput').focus();
+        if (seatNum > 0) {
+          document.getElementById('stuSeatInput').value = seatNum;
+          document.getElementById('stuPinInput').focus();
+        } else {
+          document.getElementById('stuSeatInput').value = '';
+          document.getElementById('stuSeatInput').focus();
+        }
       } catch (err) {
         console.error('Dispatch parse failed:', err);
       }
@@ -1581,11 +1654,77 @@
     function refreshLandingSelects() {
       const stuSel = document.getElementById('stuClassSelect');
       const admSel = document.getElementById('adminClassSelect');
+      const qrSel = document.getElementById('landingQrClassSelect');
       const prevStu = stuSel.value || 'cls_101';
       const prevAdm = admSel.value || 'cls_101';
+      const prevQr = (qrSel && qrSel.value) || prevStu;
+
       stuSel.innerHTML = buildGroupedClassOptions(prevStu);
       admSel.innerHTML = buildGroupedClassOptions(prevAdm);
+      if (qrSel) {
+        qrSel.innerHTML = buildGroupedClassOptions(prevQr);
+        renderLandingQR();
+      }
       updateCloudBadge();
+    }
+
+    function renderLandingQR() {
+      const qrClassSel = document.getElementById('landingQrClassSelect');
+      const qrSeatSel = document.getElementById('landingQrSeatSelect');
+      if (!qrClassSel || !qrSeatSel) return;
+
+      const cid = qrClassSel.value || 'cls_101';
+      const cls = appState.classes[cid] || Object.values(appState.classes)[0];
+      if (!cls) return;
+
+      // Sync seat dropdown options for this class
+      const prevSeat = qrSeatSel.value || '0';
+      let seatOpts = `<option value="0">👥 全班通用（學生自填座號）</option>`;
+      for (let s = 1; s <= cls.count; s++) {
+        seatOpts += `<option value="${s}" ${String(s) === prevSeat ? 'selected' : ''}>🎒 指定 ${padSeat(s)}號 專屬</option>`;
+      }
+      qrSeatSel.innerHTML = seatOpts;
+      const chosenSeat = parseInt(qrSeatSel.value, 10) || 0;
+
+      const stu = chosenSeat > 0 ? (cls.students[chosenSeat] || createDefaultStudent(chosenSeat)) : null;
+      const dispatchPayload = {
+        cid: cls.id,
+        cname: cls.name,
+        cnt: cls.count,
+        cpass: cls.classPass,
+        fb: cls.firebaseUrl || '',
+        seat: chosenSeat,
+        focus: stu ? (stu.focus || '') : '',
+        quote: stu ? (stu.quote || '') : ''
+      };
+
+      const encoded = utf8ToBase64Url(JSON.stringify(dispatchPayload));
+      const baseUrl = window.location.origin && window.location.origin !== 'null'
+        ? (window.location.origin + window.location.pathname)
+        : window.location.href.split('?')[0].split('#')[0];
+      const sep = baseUrl.includes('?') ? '&' : '?';
+      const fullUrl = `${baseUrl}${sep}d=${encoded}`;
+
+      document.getElementById('landingQrSvgWrap').innerHTML = QRGen.makeSvg(fullUrl);
+      document.getElementById('landingQrCaption').textContent = chosenSeat > 0
+        ? `${cls.name}・${padSeat(chosenSeat)}號 專屬入口`
+        : `${cls.name}（全班 ${cls.count} 人通用入口）`;
+
+      const tagEl = document.getElementById('landingQrCloudTag');
+      if (cls.firebaseUrl) {
+        tagEl.textContent = '☁️ 雲端同步已就緒';
+        tagEl.className = 'badge badge-green';
+      } else {
+        tagEl.textContent = '🟡 單機本機模式';
+        tagEl.className = 'badge badge-amber';
+      }
+
+      const hintEl = document.getElementById('landingQrUrlHint');
+      if (window.location.protocol === 'file:') {
+        hintEl.innerHTML = '⚠️ 目前為本機檔案預覽（<code>file://</code>），若要讓其他學生平板掃描，請將網頁上傳至 <code>https://</code> 網址後開啟即可掃碼連線。';
+      } else {
+        hintEl.textContent = `掃碼網址已自動包含班級「${cls.name}」參數（UTF-8 中文防亂碼）。`;
+      }
     }
 
     function showView(viewId) {
